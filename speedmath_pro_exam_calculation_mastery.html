@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>SpeedMath Pro — Exam Calculation Mastery</title>
+
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+    }
+    html.dark {
+      --bg-app: #090d16;
+      --bg-card: #111827;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    html.dark body {
+      background-color: #030712;
+    }
+
+    /* Mobile App Shell Container */
+    #app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .numpad-btn {
+      transition: transform 0.06s cubic-bezier(0.2, 0, 0, 1), background-color 0.1s;
+      touch-action: manipulation;
+    }
+    .numpad-btn:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes flashSuccess {
+      0% { background-color: rgba(16, 185, 129, 0.25); transform: scale(1.01); }
+      100% { background-color: transparent; transform: scale(1); }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .anim-correct {
+      animation: flashSuccess 0.22s ease-out;
+    }
+    .anim-wrong {
+      animation: shakeError 0.22s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-shell">
+  <!-- TOP HEADER -->
+  <header class="px-3.5 py-2.5 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 z-20 gap-1.5">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-mono font-extrabold text-base shadow-sm shrink-0">
+        ∑
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm font-extrabold tracking-tight leading-none text-slate-900 dark:text-white truncate">SpeedMath <span class="text-blue-600 dark:text-blue-400">Pro</span></h1>
+        <p class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">SSC • RRB • UP Police</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Streak Pill -->
+      <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60">
+        <span class="text-xs">🔥</span>
+        <span id="headerStreak" class="tabular-nums text-xs font-bold text-amber-700 dark:text-amber-400">0</span>
+      </div>
+
+      <!-- Bilingual Language Pill Switcher (हिन्दी / EN) -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+        <button onclick="setLanguage('hi')" id="langBtn-hi" class="px-1.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-600 dark:text-slate-300 transition">हिन्दी</button>
+        <button onclick="setLanguage('en')" id="langBtn-en" class="px-1.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-blue-600 text-white shadow-xs transition">EN</button>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 active:scale-95 transition">
+        <svg id="soundIconOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+        <svg id="soundIconOff" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button id="themeToggleBtn" onclick="toggleTheme()" title="Switch Theme" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 active:scale-95 transition">
+        <svg id="sunIcon" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="moonIcon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: REFERENCE VAULT (CHARTS, TABLES & VEDIC TRICKS)    -->
+    <!-- ========================================================= -->
+    <section id="tab-vault" class="tab-panel flex-1 flex flex-col p-3.5 pb-6 space-y-2.5">
+      <!-- Vault Sub-Navigation Pills -->
+      <div class="flex bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl gap-1 overflow-x-auto no-scrollbar shrink-0">
+        <button onclick="switchVaultSub('tables')" id="vsub-tables" class="vsub-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs shrink-0">Tables</button>
+        <button onclick="switchVaultSub('sqcubes')" id="vsub-sqcubes" class="vsub-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Sq/Cube</button>
+        <button onclick="switchVaultSub('fractions')" id="vsub-fractions" class="vsub-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Frac ↔ %</button>
+        <button onclick="switchVaultSub('indices')" id="vsub-indices" class="vsub-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Indices</button>
+        <button onclick="switchVaultSub('vedic')" id="vsub-vedic" class="vsub-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Tricks ⚡</button>
+      </div>
+
+      <!-- Search & Hide Answers / Test Yourself Bar -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="relative flex-1">
+          <input id="vaultSearchInput" oninput="renderVault()" type="text" placeholder="Search number, 1/8, base 100, split..." class="w-full pl-3 pr-2 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500" />
+        </div>
+        <button id="hideAnswersBtn" onclick="toggleHideAnswers()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 shrink-0 active:scale-95 transition">
+          <span id="hideAnswersLabel">Hide Answers</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Vault Content Container -->
+      <div id="vaultContent" class="space-y-2.5 flex-1"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PRACTICE (WRITE, MIX MODE & CUSTOM SETUP PANEL)    -->
+    <!-- ========================================================= -->
+    <section id="tab-practice" class="tab-panel hidden flex-1 flex flex-col justify-between p-3 pb-2">
+      <!-- Top Controls: Smart Mix Hero + Customize Button + Mode Selector -->
+      <div class="space-y-1.5 shrink-0">
+        <!-- Smart All-In-One Mix & Customize Practice Header Card -->
+        <div class="p-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-between gap-1.5 shadow-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base shrink-0">⚡</span>
+            <div class="truncate">
+              <div id="smartMixTitle" class="text-[11px] font-extrabold leading-tight truncate">All-In-One Smart Mix</div>
+              <div id="smartMixSub" class="text-[9.5px] text-blue-100 truncate">Balanced rotation • Zero repeats</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="startSmartMixBtn" onclick="launchSmartMixMode()" class="px-2 py-1 rounded-lg bg-amber-300 text-slate-900 text-[10px] font-extrabold active:scale-95 shadow-xs">Mix All</button>
+            <button id="openCustomSetupBtn" onclick="toggleCustomSetupPanel()" class="px-2 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white border border-white/30 text-[10px] font-extrabold active:scale-95">⚙ Customize</button>
+          </div>
+        </div>
+
+        <!-- Daily 10-Min Exam Calisthenics Compact Strip -->
+        <div id="warmupBanner" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xs shrink-0">⏱️</span>
+            <div class="truncate">
+              <span id="warmupTitleText" class="text-[10.5px] font-extrabold text-slate-800 dark:text-slate-100 truncate">10-Min Daily Exam Calisthenics</span>
+              <span id="warmupSubText" class="hidden"></span>
+            </div>
+          </div>
+          <button id="warmupActionBtn" onclick="toggleWarmupRoutine()" class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shrink-0 active:scale-95">Start 10m</button>
+        </div>
+
+        <!-- Mode Selector Row -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex bg-slate-200/70 dark:bg-slate-800 p-0.5 rounded-xl flex-1 overflow-x-auto no-scrollbar gap-0.5">
+            <button onclick="setPracticeMode('endless')" id="pmode-endless" class="pmode-btn px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs shrink-0">Write Mode</button>
+            <button onclick="setPracticeMode('blitz')" id="pmode-blitz" class="pmode-btn px-2 py-1.5 rounded-lg text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Speed Blitz</button>
+            <button onclick="setPracticeMode('elimination')" id="pmode-elimination" class="pmode-btn px-2 py-1.5 rounded-lg text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">C9 / Unit MCQ</button>
+            <button onclick="setPracticeMode('divisibility')" id="pmode-divisibility" class="pmode-btn px-2 py-1.5 rounded-lg text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Prime Split</button>
+            <button onclick="setPracticeMode('chain')" id="pmode-chain" class="pmode-btn px-2 py-1.5 rounded-lg text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">No-Pen Chain</button>
+            <button onclick="setPracticeMode('weak')" id="pmode-weak" class="pmode-btn px-2 py-1.5 rounded-lg text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 shrink-0">Red Zone</button>
+          </div>
+          <button id="topicFilterTriggerBtn" onclick="toggleCustomSetupPanel()" class="px-2 py-1.5 rounded-xl bg-blue-600 text-white text-[10.5px] font-bold flex items-center gap-1 shadow-xs active:scale-95 shrink-0">
+            <span id="topicsBtnLabel">Setup</span>
+            <span id="selectedTopicsCount" class="bg-blue-800 px-1.5 py-0.2 rounded-md text-[10px] tabular-nums">10</span>
+          </button>
+        </div>
+
+        <!-- CUSTOMIZE YOUR PRACTICE SETUP MODAL / DRAWER -->
+        <div id="customSetupDrawer" class="hidden p-3 rounded-2xl bg-white dark:bg-gray-900 border-2 border-blue-500/40 dark:border-blue-500/40 shadow-xl space-y-2.5 z-30 max-h-[62dvh] overflow-y-auto no-scrollbar">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1.5">
+            <div>
+              <h3 id="customSetupHeader" class="text-xs font-extrabold text-slate-900 dark:text-white">Customize Your Practice</h3>
+              <p id="customSetupSub" class="text-[10px] text-slate-400">Universal Write Mode • Exact Ranges & Session Goals</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="selectAllTopicsBtn" onclick="selectAllTopics()" class="px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[10px] font-bold text-blue-600 dark:text-blue-400">Select All</button>
+              <button onclick="toggleCustomSetupPanel()" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-500">✕</button>
+            </div>
+          </div>
+
+          <!-- 1. Multi-Topic Checkbox Pills -->
+          <div>
+            <span id="selectDrillTopicsTitle" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">1. Select Topics (2+ = Custom Mix Mode)</span>
+            <div id="topicChipsContainer" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 2. Custom Number Range Configurator -->
+          <div class="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <span id="lblRangeConfigTitle" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">2. Custom Number Ranges</span>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <!-- Tables Range -->
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+                <div id="lblRangeTables" class="font-bold text-slate-700 dark:text-slate-200 text-[10.5px]">Tables (1–30)</div>
+                <div class="flex items-center gap-1 tabular-nums">
+                  <input id="rangeTablesMin" type="number" min="1" max="30" value="12" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                  <span class="text-slate-400">–</span>
+                  <input id="rangeTablesMax" type="number" min="1" max="30" value="30" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                </div>
+              </div>
+
+              <!-- Squares Range -->
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+                <div id="lblRangeSquares" class="font-bold text-slate-700 dark:text-slate-200 text-[10.5px]">Squares (1–30)</div>
+                <div class="flex items-center gap-1 tabular-nums">
+                  <input id="rangeSquaresMin" type="number" min="1" max="30" value="11" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                  <span class="text-slate-400">–</span>
+                  <input id="rangeSquaresMax" type="number" min="1" max="30" value="30" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                </div>
+              </div>
+
+              <!-- Cubes Range -->
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+                <div id="lblRangeCubes" class="font-bold text-slate-700 dark:text-slate-200 text-[10.5px]">Cubes (1–30)</div>
+                <div class="flex items-center gap-1 tabular-nums">
+                  <input id="rangeCubesMin" type="number" min="1" max="30" value="4" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                  <span class="text-slate-400">–</span>
+                  <input id="rangeCubesMax" type="number" min="1" max="30" value="30" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                </div>
+              </div>
+
+              <!-- Percentage Range -->
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span id="lblRangePct" class="font-bold text-slate-700 dark:text-slate-200 text-[10.5px]">Pct (1–100%)</span>
+                  <label class="flex items-center gap-1 text-[9px] font-bold text-blue-600 dark:text-blue-400 cursor-pointer">
+                    <input id="pctHardDecimalsOnly" type="checkbox" class="rounded accent-blue-600" />
+                    <span id="lblHardDecToggle">Hard Dec</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-1 tabular-nums">
+                  <input id="rangePctMin" type="number" min="1" max="100" value="1" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                  <span class="text-slate-400">–</span>
+                  <input id="rangePctMax" type="number" min="1" max="100" value="100" class="w-full p-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-bold text-xs" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Session Goal / Limit Selector -->
+          <div class="space-y-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <span id="lblSessionGoalTitle" class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">3. Session Goal / Limit</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="sessionGoalType" onchange="onSessionGoalTypeChange()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                <option value="endless" id="optGoalEndless">Endless</option>
+                <option value="count" id="optGoalCount">Fixed Qs</option>
+                <option value="timed" id="optGoalTimed">Timed Sprint</option>
+              </select>
+              <select id="sessionGoalValue" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                <option value="0">∞</option>
+              </select>
+              <button id="applyCustomSetupBtn" onclick="applyCustomPracticeSetup()" class="py-1.5 px-2 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold shadow-xs active:scale-95">Start Drill →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Session Metrics Bar -->
+        <div class="flex items-center justify-between px-3 py-1 rounded-xl bg-white dark:bg-gray-900 border border-slate-200/80 dark:border-slate-800 text-xs">
+          <div class="flex items-center gap-3">
+            <div>
+              <span id="lblSolvedMetric" class="text-[9px] text-slate-400 block leading-none uppercase">SOLVED</span>
+              <span id="sessionSolved" class="tabular-nums font-extrabold text-slate-800 dark:text-white text-xs">0</span>
+            </div>
+            <div class="h-4 w-px bg-slate-200 dark:bg-slate-800"></div>
+            <div>
+              <span id="lblAvgTimeMetric" class="text-[9px] text-slate-400 block leading-none uppercase">AVG TIME</span>
+              <span id="sessionAvgTime" class="tabular-nums font-extrabold text-emerald-600 dark:text-emerald-400 text-xs">0.0s</span>
+            </div>
+            <div id="mixModeStatusPill" class="hidden px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 text-[9.5px] font-extrabold text-indigo-600 dark:text-indigo-300">
+              MIX
+            </div>
+          </div>
+
+          <!-- Chain Pace Selector -->
+          <div id="chainSpeedBox" class="hidden flex items-center gap-1">
+            <span id="lblChainPace" class="text-[9.5px] font-bold text-slate-400">Pace:</span>
+            <select id="chainPaceSelect" onchange="restartMentalChain()" class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10.5px] font-bold text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-700">
+              <option value="1200">1.2s</option>
+              <option value="1800" selected>1.8s</option>
+              <option value="2500">2.5s</option>
+              <option value="3000">3.0s</option>
+            </select>
+          </div>
+
+          <!-- Blitz / Timed Sprint Countdown -->
+          <div id="blitzTimerBox" class="hidden px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800">
+            <span id="lblTimeLeft" class="text-[9.5px] font-bold text-rose-500 mr-1">LEFT</span>
+            <span id="blitzTimerText" class="tabular-nums font-extrabold text-rose-600 dark:text-rose-400 text-xs">60s</span>
+          </div>
+
+          <div id="liveQTimerBox" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+            <span id="liveQTimer" class="tabular-nums font-bold text-slate-600 dark:text-slate-300 text-[11px]">0.0s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Display Card -->
+      <div id="questionCard" class="my-1.5 flex-1 min-h-[145px] rounded-2xl bg-white dark:bg-gray-900 border-2 border-slate-200 dark:border-slate-800 p-3 flex flex-col justify-between shadow-xs relative overflow-hidden">
+        <div class="flex items-center justify-between gap-1">
+          <span id="qTopicBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 truncate">Tables (1–30)</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="replayChainBtn" onclick="restartMentalChain()" class="hidden px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/50 active:scale-95">↻ Replay</button>
+            <button id="practiceHintBtn" onclick="showPracticeHint()" class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/50 active:scale-95">Quick Trick</button>
+            <button id="practiceSkipBtn" onclick="skipPracticeQuestion()" class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 active:scale-95">Skip →</button>
+          </div>
+        </div>
+
+        <!-- Question Expression / Chain Step Display -->
+        <div class="text-center my-auto py-1 px-1">
+          <div id="qPromptText" class="tabular-nums text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug whitespace-pre-line">
+            17 × 14 = ?
+          </div>
+          <!-- 2-Step Vedic Shortcut Breakdown / Hint -->
+          <div id="qHintText" class="text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/50 rounded-lg px-2 py-1 mt-1.5 hidden text-left whitespace-pre-line leading-snug"></div>
+        </div>
+
+        <!-- Typed Input Display Box (Universal Write Mode) -->
+        <div id="typedInputWrapper" class="flex items-center justify-center">
+          <div id="answerInputDisplay" class="w-full max-w-[240px] h-9 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 flex items-center justify-center px-3">
+            <span id="typedValueText" class="tabular-nums text-lg font-extrabold text-blue-600 dark:text-blue-400 tracking-wider"></span>
+            <span class="w-0.5 h-4 bg-blue-500 animate-pulse ml-0.5"></span>
+          </div>
+        </div>
+
+        <!-- 4-Option Elimination Grid -->
+        <div id="eliminationOptionsGrid" class="hidden grid grid-cols-2 gap-1.5 pt-1"></div>
+
+        <!-- Yes/No Reflex Buttons (Shown alongside Universal Numpad for Divisibility!) -->
+        <div id="divisibilityReflexGrid" class="hidden grid grid-cols-2 gap-2 pt-1">
+          <button id="divisibilityYesBtn" onclick="submitDivisibilityChoice(true)" class="py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow-xs active:scale-95">✓ YES (Divisible)</button>
+          <button id="divisibilityNoBtn" onclick="submitDivisibilityChoice(false)" class="py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow-xs active:scale-95">✕ NO (Remainder)</button>
+        </div>
+      </div>
+
+      <!-- Custom Zero-Lag Tactile Numeric Keypad (Always Ready for Universal Write Mode) -->
+      <div id="customNumpadContainer" class="grid grid-cols-4 gap-1.5 shrink-0 pt-1">
+        <!-- Row 1 -->
+        <button onclick="numpadPress('7')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">7</button>
+        <button onclick="numpadPress('8')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">8</button>
+        <button onclick="numpadPress('9')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">9</button>
+        <button onclick="numpadBackspace()" class="numpad-btn h-11 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-sm flex items-center justify-center">⌫</button>
+
+        <!-- Row 2 -->
+        <button onclick="numpadPress('4')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">4</button>
+        <button onclick="numpadPress('5')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">5</button>
+        <button onclick="numpadPress('6')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">6</button>
+        <button onclick="numpadClear()" class="numpad-btn h-11 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs">CLR</button>
+
+        <!-- Row 3 -->
+        <button onclick="numpadPress('1')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">1</button>
+        <button onclick="numpadPress('2')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">2</button>
+        <button onclick="numpadPress('3')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">3</button>
+        <button onclick="numpadPress('-')" class="numpad-btn h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums text-lg font-bold text-slate-700 dark:text-slate-200">−</button>
+
+        <!-- Row 4 -->
+        <button onclick="numpadPress('.')" class="numpad-btn h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums text-lg font-bold text-slate-700 dark:text-slate-200">.</button>
+        <button onclick="numpadPress('0')" class="numpad-btn h-11 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 shadow-xs tabular-nums text-lg font-bold text-slate-900 dark:text-white">0</button>
+        <button onclick="numpadPress('/')" class="numpad-btn h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums text-lg font-bold text-slate-700 dark:text-slate-200">/</button>
+        <button onclick="manualCheckAnswer()" class="numpad-btn h-11 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-xs">OK ✓</button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: PYQ MOCK (EXAM SIMULATION + C9 / UNIT ELIMINATION) -->
+    <!-- ========================================================= -->
+    <section id="tab-mock" class="tab-panel hidden flex-1 flex flex-col p-3.5 pb-6 space-y-3">
+      <!-- Mock Setup Screen -->
+      <div id="mockSetupView" class="space-y-3.5">
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md">
+          <div class="flex items-center justify-between">
+            <span id="mockPatternBadge" class="px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold uppercase tracking-wider">TCS Exam Pattern</span>
+            <span class="text-xs font-mono opacity-90">PYQ Engine v3.5</span>
+          </div>
+          <h2 id="mockHeroTitle" class="text-lg font-extrabold mt-2">Calculation & Simplification Mock</h2>
+          <p id="mockHeroDesc" class="text-xs text-blue-100 mt-1 leading-relaxed">Real PYQ patterns from SSC CGL/CHSL, Railway RRB NTPC/Group D, UP Police & Digital Sum (C9) Elimination.</p>
+        </div>
+
+        <!-- Exam Preset Selector -->
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div>
+            <label id="lblTargetExam" class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5">Target Exam / Arena Mode</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="selectExamType('SSC')" id="exam-SSC" class="exam-type-btn py-2 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-bold">SSC CGL / CHSL</button>
+              <button onclick="selectExamType('RRB')" id="exam-RRB" class="exam-type-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-semibold">RRB NTPC / GrpD</button>
+              <button onclick="selectExamType('UPP')" id="exam-UPP" class="exam-type-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-semibold">UP Police</button>
+              <button onclick="selectExamType('C9ARENA')" id="exam-C9ARENA" class="exam-type-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-semibold">C9 & Unit Digit ⚡</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lblQuestionsTime" class="text-[11px] font-bold text-slate-500 block mb-1">Questions & Time</label>
+              <select id="mockLengthSelect" class="w-full p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700">
+                <option value="10" id="optLen10">10 Qs • 8 Mins</option>
+                <option value="15" id="optLen15" selected>15 Qs • 12 Mins</option>
+                <option value="25" id="optLen25">25 Qs • 20 Mins</option>
+              </select>
+            </div>
+            <div>
+              <label id="lblNegMarking" class="text-[11px] font-bold text-slate-500 block mb-1">Negative Marking</label>
+              <button id="negMarkingToggle" onclick="toggleNegativeMarking()" class="w-full p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center justify-center gap-1">
+                <span>+2 / -0.5 ON</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="startMockBtn" onclick="startMockTest()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-md active:scale-98 transition">
+            Start PYQ Mock Test →
+          </button>
+        </div>
+
+        <!-- Add Custom PYQ Question Card -->
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 id="customPyqTitle" class="text-xs font-extrabold text-slate-800 dark:text-white">+ Add Custom PYQ to Bank</h3>
+            <span id="customPyqCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0 Custom</span>
+          </div>
+          <input id="customPyqQ" type="text" placeholder="Question (e.g., Simplify: 144 ÷ 12 × 3 + 18)" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="customPyqCorrect" type="text" placeholder="Correct Option (e.g., 54)" class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <input id="customPyqWrong" type="text" placeholder="3 Wrong Opts (48, 36, 60)" class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <input id="customPyqStep" type="text" placeholder="Short Step-by-Step Trick (optional)" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <button id="saveCustomPyqBtn" onclick="saveCustomPYQ()" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold active:scale-98">Save to Local PYQ Bank</button>
+        </div>
+      </div>
+
+      <!-- Active Exam Interface -->
+      <div id="mockActiveView" class="hidden flex-1 flex flex-col justify-between space-y-3">
+        <!-- Exam Top Strip -->
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span id="mockQNumberBadge" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white tabular-nums text-xs font-extrabold">Q1/15</span>
+            <span id="mockExamTag" class="text-[11px] font-bold text-slate-500">SSC CGL</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 tabular-nums text-xs font-extrabold text-rose-600 dark:text-rose-400" id="mockCountdown">12:00</div>
+            <button id="mockGridBtn" onclick="togglePaletteModal()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Grid</button>
+          </div>
+        </div>
+
+        <!-- Question Palette Drawer -->
+        <div id="mockPaletteDrawer" class="hidden p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+            <span id="lblPaletteTitle">QUESTION PALETTE</span>
+            <div class="flex gap-2">
+              <span id="lblLegendAnswered" class="text-emerald-600">● Answered</span>
+              <span id="lblLegendReview" class="text-purple-600">● Review</span>
+            </div>
+          </div>
+          <div id="mockPaletteGrid" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- Question Card & 4 MCQ Options -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-4 flex-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="mockTopicLabel" class="font-bold text-blue-600 dark:text-blue-400">BODMAS Simplification</span>
+            <span id="mockMarkScheme" class="tabular-nums font-semibold text-slate-400">+2.0 / -0.5</span>
+          </div>
+          <p id="mockQuestionText" class="tabular-nums text-base font-bold text-slate-900 dark:text-white leading-relaxed"></p>
+          <div id="mockOptionsList" class="space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Exam Bottom Controls -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="toggleMarkForReview()" id="markReviewBtn" class="py-2.5 px-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-bold">Mark Review</button>
+          <button id="mockPrevBtn" onclick="prevMockQuestion()" class="py-2.5 px-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold">← Prev</button>
+          <button onclick="nextOrSubmitMock()" id="mockNextBtn" class="py-2.5 px-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">Save & Next →</button>
+        </div>
+      </div>
+
+      <!-- Post-Exam Scorecard & Step-by-Step Solutions -->
+      <div id="mockResultView" class="hidden space-y-3">
+        <div class="p-4 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+          <span id="lblMockSubmitted" class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-[11px] font-extrabold">MOCK SUBMITTED</span>
+          <div class="tabular-nums text-3xl font-extrabold text-slate-900 dark:text-white" id="mockFinalScore">24.5 / 30</div>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-xs">
+            <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+              <div class="font-extrabold text-emerald-600 tabular-nums" id="mockResCorrect">0</div>
+              <div id="lblResCorrect" class="text-[10px] text-slate-500">Correct</div>
+            </div>
+            <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40">
+              <div class="font-extrabold text-rose-600 tabular-nums" id="mockResWrong">0</div>
+              <div id="lblResWrong" class="text-[10px] text-slate-500">Wrong</div>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <div class="font-extrabold text-slate-700 dark:text-slate-300 tabular-nums" id="mockResAccuracy">0%</div>
+              <div id="lblResAccuracy" class="text-[10px] text-slate-500">Accuracy</div>
+            </div>
+          </div>
+          <button id="takeAnotherMockBtn" onclick="resetMockToSetup()" class="w-full mt-2 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Take Another Mock</button>
+        </div>
+
+        <h3 id="lblStepByStepTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">Step-by-Step Solutions</h3>
+        <div id="mockSolutionsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: PROGRESS (HEATMAP, RED ZONE & ANALYTICS)           -->
+    <!-- ========================================================= -->
+    <section id="tab-progress" class="tab-panel hidden flex-1 flex flex-col p-3.5 pb-6 space-y-3.5">
+      <!-- Overview Stat Cards -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800">
+          <div id="lblStatSolved" class="text-[10px] font-bold text-slate-400 uppercase">Solved</div>
+          <div id="statTotalSolved" class="tabular-nums text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800">
+          <div id="lblStatAccuracy" class="text-[10px] font-bold text-slate-400 uppercase">Accuracy</div>
+          <div id="statAccuracy" class="tabular-nums text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0%</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800">
+          <div id="lblStatAvgSpeed" class="text-[10px] font-bold text-slate-400 uppercase">Avg Speed</div>
+          <div id="statAvgSpeed" class="tabular-nums text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0.0s</div>
+        </div>
+      </div>
+
+      <!-- Per-Fact Millisecond Reaction-Time Heatmap & Attack Red Zone -->
+      <div class="p-3.5 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="lblHeatmapTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-white">Speed Reaction Heatmap</h3>
+            <p id="lblHeatmapSub" class="text-[10px] text-slate-400">Tables (12–30) & Fractions ms Matrix</p>
+          </div>
+          <button id="attackRedZoneBtn" onclick="launchWeakSpotDrill()" class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-[10.5px] font-extrabold shadow-xs active:scale-95 shrink-0">
+            ⚔️ Attack Red Zone
+          </button>
+        </div>
+
+        <!-- Legend & Matrix Toggle -->
+        <div class="flex items-center justify-between text-[10px] pt-0.5">
+          <div class="flex items-center gap-2 font-bold">
+            <span class="flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>&lt;1.8s</span>
+            <span class="flex items-center gap-1 text-amber-600 dark:text-amber-400"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span>1.8–3.5s</span>
+            <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>&gt;3.5s</span>
+          </div>
+          <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
+            <button onclick="switchHeatmapView('tables')" id="hm-btn-tables" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400">12–30 Mult</button>
+            <button onclick="switchHeatmapView('fractions')" id="hm-btn-fractions" class="px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-500">Fractions</button>
+          </div>
+        </div>
+
+        <div id="speedHeatmapGrid" class="pt-1"></div>
+      </div>
+
+      <!-- Topic-Wise Accuracy Breakdown -->
+      <div class="p-3.5 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <h3 id="lblTopicMasteryTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Topic Mastery Breakdown</h3>
+        <div id="topicAccuracyBars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Top 15 Slowest / Most Missed Facts -->
+      <div class="p-3.5 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 id="lblWeakSpotsTitle" class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">Top 15 Slowest / Red Zone Facts</h3>
+          <span id="lblWeakTarget" class="text-[10px] font-bold text-slate-400">Target &lt; 2.0s</span>
+        </div>
+        <div id="weakSpotsList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Backup & Restore (JSON Export / Import) -->
+      <div class="p-3.5 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <h3 id="lblBackupTitle" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Offline Data & Backup</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportProgressJSON()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95">
+            <span id="lblExportBtn">↓ Export JSON</span>
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95">
+            <span id="lblImportBtn">↑ Import JSON</span>
+            <input type="file" accept=".json" onchange="importProgressJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="confirmResetProgress()" id="resetProgressBtn" class="w-full py-2 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-[11px] font-bold">Reset Local Stats</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-lg transition-all whitespace-nowrap"></div>
+
+  <!-- 4-TAB BOTTOM NAVIGATION BAR -->
+  <nav class="bg-white dark:bg-gray-900 border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 py-1.5 px-1 shrink-0 z-20">
+    <button onclick="switchMainTab('vault')" id="nav-vault" class="nav-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-blue-600 dark:text-blue-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      <span id="navLbl-vault" class="text-[10px] font-extrabold mt-0.5 truncate max-w-full px-1">Vault</span>
+    </button>
+
+    <button onclick="switchMainTab('practice')" id="nav-practice" class="nav-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span id="navLbl-practice" class="text-[10px] font-bold mt-0.5 truncate max-w-full px-1">Practice</span>
+    </button>
+
+    <button onclick="switchMainTab('mock')" id="nav-mock" class="nav-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span id="navLbl-mock" class="text-[10px] font-bold mt-0.5 truncate max-w-full px-1">PYQ Mock</span>
+    </button>
+
+    <button onclick="switchMainTab('progress')" id="nav-progress" class="nav-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span id="navLbl-progress" class="text-[10px] font-bold mt-0.5 truncate max-w-full px-1">Progress</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+/* ============================================================================
+   1. PWA MANIFEST REGISTRATION (100% SINGLE FILE)
+   ============================================================================ */
+(function initPWA() {
+  try {
+    const manifest = {
+      name: "SpeedMath Pro — Exam Calculation Mastery",
+      short_name: "SpeedMath Pro",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#090d16",
+      theme_color: "#2563eb",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='56' font-family='monospace' font-weight='bold' fill='white' text-anchor='middle'>∑< /text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(link);
+  } catch (e) { /* Safe fallback */ }
+})();
+
+/* ============================================================================
+   2. CENTRALIZED BILINGUAL I18N DICTIONARY (HI / EN)
+   ============================================================================ */
+const I18N = {
+  en: {
+    // Bottom Navigation
+    navVault: 'Vault',
+    navPractice: 'Practice',
+    navMock: 'PYQ Mock',
+    navProgress: 'Progress',
+
+    // Vault Sub-Tabs & Controls
+    vsubTables: 'Tables',
+    vsubSqCubes: 'Sq/Cube',
+    vsubFractions: 'Frac ↔ %',
+    vsubIndices: 'Indices',
+    vsubVedic: 'Tricks ⚡',
+    vaultSearchPlaceholder: 'Search number, 1/8, base 100, split...',
+    hideAnswers: 'Hide Answers',
+    tapToReveal: 'Tap to Reveal',
+    focusHardTables: '★ Focus 12–30 Hard Tables',
+    showingAllTables: 'Showing All 1–30 Tables',
+    speakBtn: '🔊 Speak',
+    tableOfTitle: 'Table of',
+    oneToTen: '1 to 10',
+    squareLbl: 'SQUARE',
+    cubeLbl: 'CUBE',
+    unitDigitTip: '💡 <b>Unit Digit Trick:</b> Perfect squares never end in <b>2, 3, 7, or 8</b>. Cubes preserve unique unit digits for 0, 1, 4, 5, 6, 9!',
+    splitChainHeading: 'Split & Chain Mastery (1–100%)',
+    drillSplitsBtn: 'Drill Splits →',
+    standardChartHeading: 'Standard Chart (1/2 to 1/25)',
+    baseGroup: 'Base',
+    multGroup: 'Multiple',
+    powersOf2: 'Powers of 2 (2¹ to 2¹²)',
+    powersOf3: 'Powers of 3 (3¹ to 3⁷)',
+    powersOf5: 'Powers of 5 (5¹ to 5⁵)',
+    indicesLawsHeading: 'Indices & VBODMAS Laws',
+    vbodmasOrder: '<b>VBODMAS Order:</b> Vinculum (Bar) → Brackets → Of → Division → Multiplication → Addition → Subtraction.',
+    vedicHeading: 'Vedic & IBPS Speed Shortcuts',
+    practiceTricksBtn: 'Practice Tricks →',
+
+    // Practice Modes & Controls
+    warmupTitle: '10-Min Daily Exam Calisthenics',
+    warmupSub: '4 Stages: Tables • Frac% • BODMAS • PYQs',
+    start10m: 'Start 10m',
+    stop10m: 'Stop 10m',
+    smartMixTitle: 'All-In-One Smart Mix',
+    smartMixSub: 'Balanced rotation • Zero repeats',
+    mixAllBtn: 'Mix All',
+    customizeBtn: '⚙ Customize',
+    customSetupHeader: 'Customize Your Practice',
+    customSetupSub: 'Universal Write Mode • Exact Ranges & Session Goals',
+    lblRangeConfigTitle: '2. Custom Number Ranges',
+    lblRangeTables: 'Tables (1–30)',
+    lblRangeSquares: 'Squares (1–30)',
+    lblRangeCubes: 'Cubes (1–30)',
+    lblRangePct: 'Pct (1–100%)',
+    lblHardDecToggle: 'Hard Dec',
+    lblSessionGoalTitle: '3. Session Goal / Limit',
+    optGoalEndless: 'Endless Practice',
+    optGoalCount: 'Fixed Q Count',
+    optGoalTimed: 'Timed Sprint',
+    applyCustomSetupBtn: 'Start Drill →',
+    mixBadgeActive: 'SMART MIX',
+    customMixBadgeActive: 'CUSTOM MIX',
+    modeWrite: 'Write Mode',
+    modeBlitz: 'Speed Blitz',
+    modeElim: 'C9 / Unit MCQ',
+    modePrime: 'Prime Split',
+    modeChain: 'No-Pen Chain',
+    modeWeak: 'Red Zone',
+    topicsBtn: 'Setup',
+    selectDrillTopics: '1. Select Topics (2+ = Custom Mix)',
+    selectAll: 'Select All',
+    solvedMetric: 'SOLVED',
+    avgTimeMetric: 'AVG TIME',
+    paceLbl: 'Pace:',
+    leftLbl: 'LEFT',
+    replayBtn: '↻ Replay',
+    hintBtn: 'Quick Trick',
+    skipBtn: 'Skip →',
+    divYesBtn: '✓ YES (Divisible)',
+    divNoBtn: '✕ NO (Remainder)',
+    finalAnswerPrompt: 'Final Answer = ?',
+    startPrompt: 'Start:',
+    stepLbl: 'Step',
+
+    // Topic Names (Bilingual — 10 Universal Write Categories + Sub-Topics)
+    topics: {
+      tables: 'Tables (पहाड़े)',
+      squares: 'Squares (वर्ग)',
+      cubes: 'Cubes (घन)',
+      fractions: 'Fraction ↔ %',
+      percentage: 'Percentage (1–100)',
+      bodmas: 'BODMAS',
+      indices: 'Indices (घातांक)',
+      roots_est: 'Roots (√ & ∛)',
+      vedic: 'Vedic Tricks',
+      unit_div: 'Divisibility & Unit Digit',
+      successive: 'Successive %',
+      elimination: 'C9 / Unit MCQ',
+      divisibility: 'Prime Hunter'
+    },
+
+    // PYQ Mock
+    mockPatternBadge: 'TCS Exam Pattern',
+    mockHeroTitle: 'Calculation & Simplification Mock',
+    mockHeroDesc: 'Real PYQ patterns from SSC CGL/CHSL, Railway RRB NTPC/Group D, UP Police & Digital Sum (C9) Elimination.',
+    lblTargetExam: 'Target Exam / Arena Mode',
+    examC9Arena: 'C9 & Unit Digit ⚡',
+    lblQuestionsTime: 'Questions & Time',
+    optLen10: '10 Qs • 8 Mins',
+    optLen15: '15 Qs • 12 Mins',
+    optLen25: '25 Qs • 20 Mins',
+    lblNegMarking: 'Negative Marking',
+    negOn: '+2 / -0.5 ON',
+    negOff: '+2 / 0 OFF',
+    startMockBtn: 'Start PYQ Mock Test →',
+    customPyqTitle: '+ Add Custom PYQ to Bank',
+    customBadgeSuffix: 'Custom',
+    phCustomQ: 'Question (e.g., Simplify: 144 ÷ 12 × 3 + 18)',
+    phCustomCorr: 'Correct Option (e.g., 54)',
+    phCustomWrong: '3 Wrong Opts (48, 36, 60)',
+    phCustomStep: 'Short Step-by-Step Trick (optional)',
+    saveCustomPyqBtn: 'Save to Local PYQ Bank',
+    mockGridBtn: 'Grid',
+    lblPaletteTitle: 'QUESTION PALETTE',
+    lblLegendAnswered: '● Answered',
+    lblLegendReview: '● Review',
+    markReviewBtn: 'Mark Review',
+    mockPrevBtn: '← Prev',
+    mockSaveNext: 'Save & Next →',
+    mockSubmitBtn: 'Submit Test ✓',
+    lblMockSubmitted: 'MOCK SUBMITTED',
+    lblResCorrect: 'Correct',
+    lblResWrong: 'Wrong',
+    lblResAccuracy: 'Accuracy',
+    takeAnotherMockBtn: 'Take Another Mock',
+    lblStepByStepTitle: 'Step-by-Step Solutions',
+    badgeSkipped: 'Skipped',
+    badgeCorrect: 'Correct (+2)',
+    badgeWrong: 'Wrong',
+    lblAnswerPrefix: '✓ Answer:',
+    lblYourChoice: 'Your Choice:',
+
+    // Progress Tab
+    lblStatSolved: 'Solved',
+    lblStatAccuracy: 'Accuracy',
+    lblStatAvgSpeed: 'Avg Speed',
+    lblHeatmapTitle: 'Speed Reaction Heatmap',
+    lblHeatmapSub: 'Tables (12–30) & Fractions ms Matrix',
+    attackRedZoneBtn: '⚔️ Attack Red Zone',
+    hmTablesBtn: '12–30 Mult',
+    hmFractionsBtn: 'Fractions',
+    lblTopicMasteryTitle: 'Topic Mastery Breakdown',
+    lblWeakSpotsTitle: 'Top 15 Slowest / Red Zone Facts',
+    lblWeakTarget: 'Target < 2.0s',
+    noWeakFactsMsg: 'All practiced facts are fast (<2.0s)! Solve more drills to track reaction times.',
+    missSuffix: 'miss',
+    lblBackupTitle: 'Offline Data & Backup',
+    lblExportBtn: '↓ Export JSON',
+    lblImportBtn: '↑ Import JSON',
+    resetLocalStatsBtn: 'Reset Local Stats',
+    confirmResetAgain: 'Tap again to confirm permanent reset',
+
+    // Toasts
+    toastLangSwitched: 'Language: English (EN)',
+    toastSoundOn: 'Sound Effects ON',
+    toastSoundOff: 'Sound Effects OFF',
+    toastReadingTable: 'Reading Table of',
+    toastBlitzDone: '60s Blitz Done! Solved:',
+    toastWarmupDone: '10-Min Warm-Up Complete! Total Solved:',
+    toastWarmupPaused: 'Warm-Up Paused',
+    toastRedZoneClear: 'Red Zone clear! Practicing random topics.',
+    toastAttackingRedZone: 'Attacking Red Zone Facts (<2.0s target)!',
+    toastAnswerWas: 'Answer:',
+    toastMarked: 'Marked for Review',
+    toastUnmarked: 'Unmarked',
+    toastCustomSaved: 'Custom PYQ saved offline!',
+    toastFillFields: 'Please fill Question, Correct Answer & Wrong Options',
+    toastExported: 'JSON Backup Exported!',
+    toastStatsCleared: 'All local progress cleared',
+    toastSmartMixStarted: 'All-In-One Smart Mix Active! Interleaved Write Mode.',
+    toastCustomSetupSaved: 'Custom Practice Setup Applied!',
+    toastGoalReached: 'Session Goal Complete! Solved:'
+  },
+
+  hi: {
+    // Bottom Navigation
+    navVault: 'चार्ट व ट्रिक्स',
+    navPractice: 'अभ्यास',
+    navMock: 'PYQ मॉक',
+    navProgress: 'प्रगति',
+
+    // Vault Sub-Tabs & Controls
+    vsubTables: 'पहाड़े',
+    vsubSqCubes: 'वर्ग/घन',
+    vsubFractions: 'भिन्न ↔ %',
+    vsubIndices: 'घातांक',
+    vsubVedic: 'ट्रिक्स ⚡',
+    vaultSearchPlaceholder: 'संख्या, 1/8, बेस 100, स्प्लिट खोजें...',
+    hideAnswers: 'उत्तर छुपाएं',
+    tapToReveal: 'देखने को टैप करें',
+    focusHardTables: '★ कठिन पहाड़े (12–30)',
+    showingAllTables: 'सभी पहाड़े (1–30)',
+    speakBtn: '🔊 बोलें',
+    tableOfTitle: 'पहाड़ा •',
+    oneToTen: '1 से 10',
+    squareLbl: 'वर्ग',
+    cubeLbl: 'घन',
+    unitDigitTip: '💡 <b>इकाई अंक ट्रिक:</b> किसी भी पूर्ण वर्ग के अंत में <b>2, 3, 7 या 8</b> कभी नहीं आता। घन में 0, 1, 4, 5, 6, 9 का इकाई अंक वही रहता है!',
+    splitChainHeading: 'स्प्लिट और चेन मास्टरी (1–100%)',
+    drillSplitsBtn: 'स्प्लिट अभ्यास →',
+    standardChartHeading: 'मानक चार्ट (1/2 से 1/25)',
+    baseGroup: 'आधार',
+    multGroup: 'गुणज',
+    powersOf2: '2 की घात (2¹ से 2¹²)',
+    powersOf3: '3 की घात (3¹ से 3⁷)',
+    powersOf5: '5 की घात (5¹ से 5⁵)',
+    indicesLawsHeading: 'घातांक नियम और VBODMAS',
+    vbodmasOrder: '<b>VBODMAS क्रम:</b> रेखा कोष्ठक (Bar) → कोष्ठक (Brackets) → का (Of) → भाग (÷) → गुणा (×) → जोड़ (+) → घटाव (−)।',
+    vedicHeading: 'वैदिक और IBPS स्पीड शॉर्टकट्स',
+    practiceTricksBtn: 'ट्रिक्स अभ्यास →',
+
+    // Practice Modes & Controls
+    warmupTitle: '10-मिनट डेली एग्जाम वार्म-अप',
+    warmupSub: '4 चरण: पहाड़े • भिन्न% • BODMAS • PYQs',
+    start10m: 'शुरू करें (10m)',
+    stop10m: 'रोकें',
+    smartMixTitle: 'सब मिक्स प्रैक्टिस (Smart Mix)',
+    smartMixSub: 'संतुलित रोटेशन • कोई दोहराव नहीं',
+    mixAllBtn: 'मिक्स शुरू',
+    customizeBtn: '⚙ सेटअप बदलें',
+    customSetupHeader: 'अपना अभ्यास कस्टमाइज़ करें',
+    customSetupSub: 'यूनिवर्सल नंबर राइट मोड • सटीक रेंज और लक्ष्य',
+    lblRangeConfigTitle: '2. कस्टम संख्या रेंज चुनें',
+    lblRangeTables: 'पहाड़े (1–30)',
+    lblRangeSquares: 'वर्ग (1–30)',
+    lblRangeCubes: 'घन (1–30)',
+    lblRangePct: 'प्रतिशत (1–100%)',
+    lblHardDecToggle: 'कठिन दशमलव',
+    lblSessionGoalTitle: '3. सत्र लक्ष्य / समय सीमा',
+    optGoalEndless: 'असीमित अभ्यास',
+    optGoalCount: 'निश्चित प्रश्न',
+    optGoalTimed: 'टाइम्ड स्प्रिंट',
+    applyCustomSetupBtn: 'अभ्यास शुरू करें →',
+    mixBadgeActive: 'सब मिक्स',
+    customMixBadgeActive: 'कस्टम मिक्स',
+    modeWrite: 'नंबर लिखें',
+    modeBlitz: 'स्पीड ड्रिल',
+    modeElim: 'C9 / इकाई MCQ',
+    modePrime: 'अभाज्य विभाजन',
+    modeChain: 'बिना पेन मेंटल चेन',
+    modeWeak: 'रेड ज़ोन',
+    topicsBtn: 'सेटअप',
+    selectDrillTopics: '1. विषय चुनें (2+ = कस्टम मिक्स मोड)',
+    selectAll: 'सभी चुनें',
+    solvedMetric: 'हल किए',
+    avgTimeMetric: 'औसत समय',
+    paceLbl: 'गति:',
+    leftLbl: 'शेष',
+    replayBtn: '↻ फिर सुनें',
+    hintBtn: 'क्विक ट्रिक',
+    skipBtn: 'छोड़ें →',
+    divYesBtn: '✓ हाँ (विभाज्य)',
+    divNoBtn: '✕ नहीं (शेषफल)',
+    finalAnswerPrompt: 'अंतिम उत्तर = ?',
+    startPrompt: 'शुरुआत:',
+    stepLbl: 'चरण',
+
+    // Topic Names (Bilingual)
+    topics: {
+      tables: 'पहाड़े (Tables)',
+      squares: 'वर्ग (Squares)',
+      cubes: 'घन (Cubes)',
+      fractions: 'भिन्न ↔ प्रतिशत',
+      percentage: 'प्रतिशत (1–100)',
+      bodmas: 'BODMAS सरलीकरण',
+      indices: 'घातांक (Indices)',
+      roots_est: 'वर्गमूल व घनमूल (√/∛)',
+      vedic: 'वैदिक ट्रिक्स',
+      unit_div: 'विभाज्यता व इकाई अंक',
+      successive: 'क्रमागत %',
+      elimination: 'C9 / इकाई MCQ',
+      divisibility: 'अभाज्य विभाज्यता'
+    },
+
+    // PYQ Mock
+    mockPatternBadge: 'TCS परीक्षा पैटर्न',
+    mockHeroTitle: 'गणना और सरलीकरण मॉक टेस्ट',
+    mockHeroDesc: 'SSC CGL/CHSL, रेलवे RRB NTPC/Group D, UP Police और डिजिटल सम (C9) एलिमिनेशन के वास्तविक प्रश्न।',
+    lblTargetExam: 'लक्ष्य परीक्षा / एरीना मोड',
+    examC9Arena: 'C9 और इकाई अंक ⚡',
+    lblQuestionsTime: 'प्रश्न और समय',
+    optLen10: '10 प्रश्न • 8 मिनट',
+    optLen15: '15 प्रश्न • 12 मिनट',
+    optLen25: '25 प्रश्न • 20 मिनट',
+    lblNegMarking: 'नेगेटिव मार्किंग',
+    negOn: '+2 / -0.5 चालू',
+    negOff: '+2 / 0 बंद',
+    startMockBtn: 'PYQ मॉक टेस्ट शुरू करें →',
+    customPyqTitle: '+ अपना PYQ प्रश्न जोड़ें',
+    customBadgeSuffix: 'कस्टम',
+    phCustomQ: 'प्रश्न लिखें (जैसे: 144 ÷ 12 × 3 + 18)',
+    phCustomCorr: 'सही उत्तर (जैसे: 54)',
+    phCustomWrong: '3 गलत विकल्प (48, 36, 60)',
+    phCustomStep: 'संक्षिप्त हल ट्रिक (वैकल्पिक)',
+    saveCustomPyqBtn: 'लोकल PYQ बैंक में सहेजें',
+    mockGridBtn: 'ग्रिड',
+    lblPaletteTitle: 'प्रश्न पैलेट',
+    lblLegendAnswered: '● उत्तरित',
+    lblLegendReview: '● समीक्षा',
+    markReviewBtn: 'समीक्षा हेतु चिह्नित',
+    mockPrevBtn: '← पिछला',
+    mockSaveNext: 'सहेजें व अगला →',
+    mockSubmitBtn: 'टेस्ट सबमिट करें ✓',
+    lblMockSubmitted: 'मॉक सबमिट हो गया',
+    lblResCorrect: 'सही',
+    lblResWrong: 'गलत',
+    lblResAccuracy: 'सटीकता',
+    takeAnotherMockBtn: 'नया मॉक टेस्ट दें',
+    lblStepByStepTitle: 'चरण-दर-चरण हल (Step-by-Step)',
+    badgeSkipped: 'छोड़ा गया',
+    badgeCorrect: 'सही (+2)',
+    badgeWrong: 'गलत',
+    lblAnswerPrefix: '✓ सही उत्तर:',
+    lblYourChoice: 'आपका उत्तर:',
+
+    // Progress Tab
+    lblStatSolved: 'कुल हल',
+    lblStatAccuracy: 'सटीकता',
+    lblStatAvgSpeed: 'औसत गति',
+    lblHeatmapTitle: 'स्पीड रिएक्शन हीटमैप',
+    lblHeatmapSub: 'पहाड़े (12–30) और भिन्न मिलीसेकंड मैट्रिक्स',
+    attackRedZoneBtn: '⚔️ कमज़ोर सवाल सुधारें',
+    hmTablesBtn: '12–30 गुणा',
+    hmFractionsBtn: 'भिन्न',
+    lblTopicMasteryTitle: 'विषय-वार सटीकता विश्लेषण',
+    lblWeakSpotsTitle: 'शीर्ष 15 सबसे धीमे / गलत तथ्य',
+    lblWeakTarget: 'लक्ष्य < 2.0s',
+    noWeakFactsMsg: 'सभी अभ्यास किए गए तथ्य तेज़ (<2.0s) हैं! गति ट्रैक करने के लिए और अभ्यास करें।',
+    missSuffix: 'गलत',
+    lblBackupTitle: 'ऑफ़लाइन डेटा और बैकअप',
+    lblExportBtn: '↓ JSON निर्यात करें',
+    lblImportBtn: '↑ JSON आयात करें',
+    resetLocalStatsBtn: 'लोकल डेटा रीसेट करें',
+    confirmResetAgain: 'स्थायी रूप से रीसेट करने को फिर टैप करें',
+
+    // Toasts
+    toastLangSwitched: 'भाषा: हिन्दी (HI)',
+    toastSoundOn: 'ध्वनि प्रभाव चालू',
+    toastSoundOff: 'ध्वनि प्रभाव बंद',
+    toastReadingTable: 'पहाड़ा पढ़ा जा रहा है:',
+    toastBlitzDone: '60s स्पीड ड्रिल पूर्ण! हल किए:',
+    toastWarmupDone: '10-मिनट वार्म-अप पूर्ण! कुल हल:',
+    toastWarmupPaused: 'वार्म-अप रोका गया',
+    toastRedZoneClear: 'रेड ज़ोन साफ़ है! रैंडम अभ्यास शुरू।',
+    toastAttackingRedZone: 'कमज़ोर सवालों पर हमला (<2.0s लक्ष्य)!',
+    toastAnswerWas: 'सही उत्तर:',
+    toastMarked: 'समीक्षा के लिए चिह्नित',
+    toastUnmarked: 'चिह्न हटाया गया',
+    toastCustomSaved: 'कस्टम PYQ ऑफ़लाइन सहेजा गया!',
+    toastFillFields: 'कृपया प्रश्न, सही उत्तर और गलत विकल्प भरें',
+    toastExported: 'JSON बैकअप डाउनलोड हो गया!',
+    toastRestored: 'बैकअप सफलतापूर्वक पुनर्स्थापित!',
+    toastInvalidJson: 'अमान्य बैकअप JSON फ़ाइल',
+    toastParseFail: 'JSON पढ़ने में त्रुटि',
+    toastStatsCleared: 'सभी लोकल प्रगति साफ़ कर दी गई',
+    toastSmartMixStarted: 'सब मिक्स प्रैक्टिस शुरू! इंटरलीव्ड राइट मोड।',
+    toastCustomSetupSaved: 'कस्टम अभ्यास सेटअप लागू हो गया!',
+    toastGoalReached: 'सत्र लक्ष्य पूरा हुआ! कुल हल:'
+  }
+};
+
+function t(key) {
+  const lang = appState.lang || 'en';
+  return (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : I18N.en[key];
+}
+
+function getTopicName(topicId) {
+  const lang = appState.lang || 'en';
+  return (I18N[lang]?.topics?.[topicId]) || I18N.en.topics[topicId] || topicId;
+}
+
+/* ============================================================================
+   3. STATE & PERSISTENT LOCALSTORAGE ENGINE (NON-DESTRUCTIVE MIGRATION)
+   ============================================================================ */
+const STORAGE_KEY = 'speedmath_pro_v1';
+
+const DEFAULT_STATE = {
+  schemaVersion: 4,
+  lang: 'en',
+  theme: 'light',
+  sound: true,
+  streak: 1,
+  lastActiveDate: new Date().toISOString().slice(0, 10),
+  totalSolved: 0,
+  totalCorrect: 0,
+  totalTimeMs: 0,
+  practiceConfig: {
+    topics: ['tables', 'squares', 'cubes', 'fractions', 'percentage', 'bodmas', 'indices', 'roots_est', 'vedic', 'unit_div'],
+    tablesMin: 12,
+    tablesMax: 30,
+    squaresMin: 11,
+    squaresMax: 30,
+    cubesMin: 4,
+    cubesMax: 30,
+    pctMin: 1,
+    pctMax: 100,
+    pctHardDecimals: false,
+    goalType: 'endless',
+    goalValue: 0
+  },
+  topicStats: {
+    tables: { label: 'Tables (1–30)', attempts: 0, correct: 0, timeMs: 0 },
+    squares: { label: 'Squares (1–30) & √', attempts: 0, correct: 0, timeMs: 0 },
+    cubes: { label: 'Cubes (1–30) & ∛', attempts: 0, correct: 0, timeMs: 0 },
+    fractions: { label: 'Fraction ↔ Percentage', attempts: 0, correct: 0, timeMs: 0 },
+    percentage: { label: 'Percentage (1 to 100)', attempts: 0, correct: 0, timeMs: 0 },
+    bodmas: { label: 'BODMAS Simplification', attempts: 0, correct: 0, timeMs: 0 },
+    indices: { label: 'Indices & Powers', attempts: 0, correct: 0, timeMs: 0 },
+    vedic: { label: 'Vedic & IBPS Approx', attempts: 0, correct: 0, timeMs: 0 },
+    roots_est: { label: 'Square & Cube Roots', attempts: 0, correct: 0, timeMs: 0 },
+    unit_div: { label: 'Divisibility & Unit Digit', attempts: 0, correct: 0, timeMs: 0 },
+    successive: { label: 'Successive % Change', attempts: 0, correct: 0, timeMs: 0 },
+    elimination: { label: 'C9 & Unit Digit MCQ', attempts: 0, correct: 0, timeMs: 0 },
+    divisibility: { label: 'Divisibility & Primes', attempts: 0, correct: 0, timeMs: 0 }
+  },
+  factHistory: {},
+  customPYQs: []
+};
+
+let appState = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+    merged.topicStats = {
+      ...structuredClone(DEFAULT_STATE.topicStats),
+      ...(parsed.topicStats || {})
+    };
+    merged.practiceConfig = {
+      ...structuredClone(DEFAULT_STATE.practiceConfig),
+      ...(parsed.practiceConfig || {})
+    };
+    if (!merged.lang || (merged.lang !== 'en' && merged.lang !== 'hi')) {
+      merged.lang = 'en';
+    }
+    merged.schemaVersion = 4;
+
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    if (merged.lastActiveDate !== today) {
+      merged.streak = (merged.lastActiveDate === yesterday) ? (merged.streak + 1) : 1;
+      merged.lastActiveDate = today;
+    }
+    return merged;
+  } catch (e) {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) { /* Ignore quota errors */ }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toastBanner');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+
+/* Instant <50ms Bilingual Language Switcher */
+function setLanguage(lang) {
+  if (lang !== 'en' && lang !== 'hi') return;
+  appState.lang = lang;
+  saveState();
+  applyLanguageUI();
+  showToast(t('toastLangSwitched'));
+}
+
+function applyLanguageUI() {
+  const isHi = appState.lang === 'hi';
+  document.documentElement.lang = isHi ? 'hi' : 'en';
+
+  // Header Pill Active Styling
+  const btnHi = document.getElementById('langBtn-hi');
+  const btnEn = document.getElementById('langBtn-en');
+  if (isHi) {
+    btnHi.className = 'px-1.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-blue-600 text-white shadow-xs transition';
+    btnEn.className = 'px-1.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-600 dark:text-slate-300 transition';
+  } else {
+    btnEn.className = 'px-1.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-blue-600 text-white shadow-xs transition';
+    btnHi.className = 'px-1.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-600 dark:text-slate-300 transition';
+  }
+
+  // Bottom Navigation Labels
+  document.getElementById('navLbl-vault').textContent = t('navVault');
+  document.getElementById('navLbl-practice').textContent = t('navPractice');
+  document.getElementById('navLbl-mock').textContent = t('navMock');
+  document.getElementById('navLbl-progress').textContent = t('navProgress');
+
+  // Vault Static Labels
+  document.getElementById('vsub-tables').textContent = t('vsubTables');
+  document.getElementById('vsub-sqcubes').textContent = t('vsubSqCubes');
+  document.getElementById('vsub-fractions').textContent = t('vsubFractions');
+  document.getElementById('vsub-indices').textContent = t('vsubIndices');
+  document.getElementById('vsub-vedic').textContent = t('vsubVedic');
+  document.getElementById('vaultSearchInput').placeholder = t('vaultSearchPlaceholder');
+  document.getElementById('hideAnswersLabel').textContent = hideVaultAnswers ? t('tapToReveal') : t('hideAnswers');
+
+  // Practice Static Labels
+  if (!warmupActive) {
+    document.getElementById('warmupTitleText').textContent = t('warmupTitle');
+    document.getElementById('warmupSubText').textContent = t('warmupSub');
+    document.getElementById('warmupActionBtn').textContent = t('start10m');
+  } else {
+    document.getElementById('warmupActionBtn').textContent = t('stop10m');
+  }
+  document.getElementById('smartMixTitle').textContent = t('smartMixTitle');
+  document.getElementById('smartMixSub').textContent = t('smartMixSub');
+  document.getElementById('startSmartMixBtn').textContent = t('mixAllBtn');
+  document.getElementById('openCustomSetupBtn').textContent = t('customizeBtn');
+  document.getElementById('customSetupHeader').textContent = t('customSetupHeader');
+  document.getElementById('customSetupSub').textContent = t('customSetupSub');
+  document.getElementById('lblRangeConfigTitle').textContent = t('lblRangeConfigTitle');
+  document.getElementById('lblRangeTables').textContent = t('lblRangeTables');
+  document.getElementById('lblRangeSquares').textContent = t('lblRangeSquares');
+  document.getElementById('lblRangeCubes').textContent = t('lblRangeCubes');
+  document.getElementById('lblRangePct').textContent = t('lblRangePct');
+  document.getElementById('lblHardDecToggle').textContent = t('lblHardDecToggle');
+  document.getElementById('lblSessionGoalTitle').textContent = t('lblSessionGoalTitle');
+  document.getElementById('optGoalEndless').textContent = t('optGoalEndless');
+  document.getElementById('optGoalCount').textContent = t('optGoalCount');
+  document.getElementById('optGoalTimed').textContent = t('optGoalTimed');
+  document.getElementById('applyCustomSetupBtn').textContent = t('applyCustomSetupBtn');
+
+  document.getElementById('pmode-endless').textContent = t('modeWrite');
+  document.getElementById('pmode-blitz').textContent = t('modeBlitz');
+  document.getElementById('pmode-elimination').textContent = t('modeElim');
+  document.getElementById('pmode-divisibility').textContent = t('modePrime');
+  document.getElementById('pmode-chain').textContent = t('modeChain');
+  document.getElementById('pmode-weak').textContent = t('modeWeak');
+  document.getElementById('topicsBtnLabel').textContent = t('topicsBtn');
+  document.getElementById('selectDrillTopicsTitle').textContent = t('selectDrillTopics');
+  document.getElementById('selectAllTopicsBtn').textContent = t('selectAll');
+  document.getElementById('lblSolvedMetric').textContent = t('solvedMetric');
+  document.getElementById('lblAvgTimeMetric').textContent = t('avgTimeMetric');
+  document.getElementById('lblChainPace').textContent = t('paceLbl');
+  document.getElementById('lblTimeLeft').textContent = t('leftLbl');
+  document.getElementById('replayChainBtn').textContent = t('replayBtn');
+  document.getElementById('practiceHintBtn').textContent = t('hintBtn');
+  document.getElementById('practiceSkipBtn').textContent = t('skipBtn');
+  document.getElementById('divisibilityYesBtn').textContent = t('divYesBtn');
+  document.getElementById('divisibilityNoBtn').textContent = t('divNoBtn');
+  updateMixStatusBadge();
+  document.getElementById('lblQuestionsTime').textContent = t('lblQuestionsTime');
+  document.getElementById('optLen10').textContent = t('optLen10');
+  document.getElementById('optLen15').textContent = t('optLen15');
+  document.getElementById('optLen25').textContent = t('optLen25');
+  document.getElementById('lblNegMarking').textContent = t('lblNegMarking');
+  document.getElementById('negMarkingToggle').innerHTML = `<span>${negativeMarkingOn ? t('negOn') : t('negOff')}</span>`;
+  document.getElementById('startMockBtn').textContent = t('startMockBtn');
+  document.getElementById('customPyqTitle').textContent = t('customPyqTitle');
+  document.getElementById('customPyqQ').placeholder = t('phCustomQ');
+  document.getElementById('customPyqCorrect').placeholder = t('phCustomCorr');
+  document.getElementById('customPyqWrong').placeholder = t('phCustomWrong');
+  document.getElementById('customPyqStep').placeholder = t('phCustomStep');
+  document.getElementById('saveCustomPyqBtn').textContent = t('saveCustomPyqBtn');
+  document.getElementById('mockGridBtn').textContent = t('mockGridBtn');
+  document.getElementById('lblPaletteTitle').textContent = t('lblPaletteTitle');
+  document.getElementById('lblLegendAnswered').textContent = t('lblLegendAnswered');
+  document.getElementById('lblLegendReview').textContent = t('lblLegendReview');
+  document.getElementById('markReviewBtn').textContent = t('markReviewBtn');
+  document.getElementById('mockPrevBtn').textContent = t('mockPrevBtn');
+  document.getElementById('lblMockSubmitted').textContent = t('lblMockSubmitted');
+  document.getElementById('lblResCorrect').textContent = t('lblResCorrect');
+  document.getElementById('lblResWrong').textContent = t('lblResWrong');
+  document.getElementById('lblResAccuracy').textContent = t('lblResAccuracy');
+  document.getElementById('takeAnotherMockBtn').textContent = t('takeAnotherMockBtn');
+  document.getElementById('lblStepByStepTitle').textContent = t('lblStepByStepTitle');
+  updateCustomPyqBadge();
+
+  if (!document.getElementById('mockActiveView').classList.contains('hidden') && mockQuestions.length > 0) {
+    renderMockQuestion();
+  }
+  if (!document.getElementById('mockResultView').classList.contains('hidden') && mockQuestions.length > 0) {
+    renderMockSolutionsList();
+  }
+
+  // Progress Labels
+  document.getElementById('lblStatSolved').textContent = t('lblStatSolved');
+  document.getElementById('lblStatAccuracy').textContent = t('lblStatAccuracy');
+  document.getElementById('lblStatAvgSpeed').textContent = t('lblStatAvgSpeed');
+  document.getElementById('lblHeatmapTitle').textContent = t('lblHeatmapTitle');
+  document.getElementById('lblHeatmapSub').textContent = t('lblHeatmapSub');
+  document.getElementById('attackRedZoneBtn').textContent = t('attackRedZoneBtn');
+  document.getElementById('hm-btn-tables').textContent = t('hmTablesBtn');
+  document.getElementById('hm-btn-fractions').textContent = t('hmFractionsBtn');
+  document.getElementById('lblTopicMasteryTitle').textContent = t('lblTopicMasteryTitle');
+  document.getElementById('lblWeakSpotsTitle').textContent = t('lblWeakSpotsTitle');
+  document.getElementById('lblWeakTarget').textContent = t('lblWeakTarget');
+  document.getElementById('lblBackupTitle').textContent = t('lblBackupTitle');
+  document.getElementById('lblExportBtn').textContent = t('lblExportBtn');
+  document.getElementById('lblImportBtn').textContent = t('lblImportBtn');
+  document.getElementById('resetProgressBtn').textContent = t('resetLocalStatsBtn');
+
+  renderTopicChips();
+  renderVault();
+  if (currentTab === 'progress') renderProgressDashboard();
+}
+
+/* ============================================================================
+   4. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL FILES, INSTANT FEEDBACK)
+   ============================================================================ */
+let audioCtx = null;
+
+function playTone(type) {
+  if (!appState.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === 'tick') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    } else if (type === 'success') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.setValueAtTime(880, now + 0.055);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+  } catch (e) { /* Audio blocked */ }
+}
+
+function toggleSound() {
+  appState.sound = !appState.sound;
+  saveState();
+  updateHeaderUI();
+  showToast(appState.sound ? t('toastSoundOn') : t('toastSoundOff'));
+}
+
+function toggleTheme() {
+  appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+  saveState();
+  applyTheme();
+}
+
+function applyTheme() {
+  const html = document.documentElement;
+  const sun = document.getElementById('sunIcon');
+  const moon = document.getElementById('moonIcon');
+  if (appState.theme === 'dark') {
+    html.classList.add('dark');
+    sun.classList.remove('hidden');
+    moon.classList.add('hidden');
+  } else {
+    html.classList.remove('dark');
+    sun.classList.add('hidden');
+    moon.classList.remove('hidden');
+  }
+}
+
+function updateHeaderUI() {
+  document.getElementById('headerStreak').textContent = appState.streak;
+  document.getElementById('soundIconOn').classList.toggle('hidden', !appState.sound);
+  document.getElementById('soundIconOff').classList.toggle('hidden', appState.sound);
+}
+
+/* ============================================================================
+   5. NAVIGATION CONTROLLER
+   ============================================================================ */
+let currentTab = 'vault';
+
+function switchMainTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+
+  document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+    btn.classList.remove('text-blue-600', 'dark:text-blue-400');
+    btn.classList.add('text-slate-500', 'dark:text-slate-400');
+  });
+  const activeNav = document.getElementById('nav-' + tab);
+  activeNav.classList.remove('text-slate-500', 'dark:text-slate-400');
+  activeNav.classList.add('text-blue-600', 'dark:text-blue-400');
+
+  if (tab === 'vault') renderVault();
+  if (tab === 'practice') {
+    if (!currentPracticeQ) nextPracticeQuestion();
+    startLiveQTimer();
+  } else {
+    stopLiveQTimer();
+    clearTimeout(chainStepTimer);
+  }
+  if (tab === 'progress') renderProgressDashboard();
+}
+
+/* ============================================================================
+   6. REFERENCE VAULT (BILINGUAL CHARTS, TABLES & VEDIC TRICKS)
+   ============================================================================ */
+let vaultSubTab = 'tables';
+let hideVaultAnswers = false;
+let hardTablesOnly = true;
+let selectedTableNum = 17;
+
+const FRACTION_DATA = [
+  { frac: '1/2', dec: '50%', mixed: '50%', group: 'Base' },
+  { frac: '1/3', dec: '33.33%', mixed: '33⅓%', group: 'Base' },
+  { frac: '2/3', dec: '66.67%', mixed: '66⅔%', group: 'Multiple' },
+  { frac: '1/4', dec: '25%', mixed: '25%', group: 'Base' },
+  { frac: '3/4', dec: '75%', mixed: '75%', group: 'Multiple' },
+  { frac: '1/5', dec: '20%', mixed: '20%', group: 'Base' },
+  { frac: '2/5', dec: '40%', mixed: '40%', group: 'Multiple' },
+  { frac: '3/5', dec: '60%', mixed: '60%', group: 'Multiple' },
+  { frac: '4/5', dec: '80%', mixed: '80%', group: 'Multiple' },
+  { frac: '1/6', dec: '16.67%', mixed: '16⅔%', group: 'Base' },
+  { frac: '5/6', dec: '83.33%', mixed: '83⅓%', group: 'Multiple' },
+  { frac: '1/7', dec: '14.28%', mixed: '14²⁄₇%', group: 'Base' },
+  { frac: '2/7', dec: '28.57%', mixed: '28⁴⁄₇%', group: 'Multiple' },
+  { frac: '3/7', dec: '42.85%', mixed: '42⁶⁄₇%', group: 'Multiple' },
+  { frac: '1/8', dec: '12.5%', mixed: '12½%', group: 'Base' },
+  { frac: '3/8', dec: '37.5%', mixed: '37½%', group: 'Multiple' },
+  { frac: '5/8', dec: '62.5%', mixed: '62½%', group: 'Multiple' },
+  { frac: '7/8', dec: '87.5%', mixed: '87½%', group: 'Multiple' },
+  { frac: '1/9', dec: '11.11%', mixed: '11¹⁄₉%', group: 'Base' },
+  { frac: '2/9', dec: '22.22%', mixed: '22²⁄₉%', group: 'Multiple' },
+  { frac: '4/9', dec: '44.44%', mixed: '44⁴⁄₉%', group: 'Multiple' },
+  { frac: '1/10', dec: '10%', mixed: '10%', group: 'Base' },
+  { frac: '1/11', dec: '9.09%', mixed: '9¹⁄₁₁%', group: 'Base' },
+  { frac: '2/11', dec: '18.18%', mixed: '18²⁄₁₁%', group: 'Multiple' },
+  { frac: '3/11', dec: '27.27%', mixed: '27³⁄₁₁%', group: 'Multiple' },
+  { frac: '1/12', dec: '8.33%', mixed: '8⅓%', group: 'Base' },
+  { frac: '5/12', dec: '41.67%', mixed: '41⅔%', group: 'Multiple' },
+  { frac: '7/12', dec: '58.33%', mixed: '58⅓%', group: 'Multiple' },
+  { frac: '1/13', dec: '7.69%', mixed: '7⁹⁄₁₃%', group: 'Base' },
+  { frac: '1/14', dec: '7.14%', mixed: '7¹⁄₇%', group: 'Base' },
+  { frac: '1/15', dec: '6.67%', mixed: '6⅔%', group: 'Base' },
+  { frac: '4/15', dec: '26.67%', mixed: '26⅔%', group: 'Multiple' },
+  { frac: '7/15', dec: '46.67%', mixed: '46⅔%', group: 'Multiple' },
+  { frac: '1/16', dec: '6.25%', mixed: '6¼%', group: 'Base' },
+  { frac: '3/16', dec: '18.75%', mixed: '18¾%', group: 'Multiple' },
+  { frac: '5/16', dec: '31.25%', mixed: '31¼%', group: 'Multiple' },
+  { frac: '1/17', dec: '5.88%', mixed: '5¹⁵⁄₁₇%', group: 'Base' },
+  { frac: '1/18', dec: '5.55%', mixed: '5⁵⁄₉%', group: 'Base' },
+  { frac: '1/19', dec: '5.26%', mixed: '5⁵⁄₁₉%', group: 'Base' },
+  { frac: '1/20', dec: '5%', mixed: '5%', group: 'Base' },
+  { frac: '1/21', dec: '4.76%', mixed: '4¹⁶⁄₂₁%', group: 'Base' },
+  { frac: '1/22', dec: '4.54%', mixed: '4⁶⁄₁₁%', group: 'Base' },
+  { frac: '1/23', dec: '4.35%', mixed: '4⁸⁄₂₃%', group: 'Base' },
+  { frac: '1/24', dec: '4.16%', mixed: '4⅙%', group: 'Base' },
+  { frac: '1/25', dec: '4%', mixed: '4%', group: 'Base' }
+];
+
+const FRACTION_SPLITS = [
+  { pct: '46.67%', split: '30% + 16.67% = 3/10 + 1/6', frac: '7/15' },
+  { pct: '56.25%', split: '50% + 6.25% = 1/2 + 1/16', frac: '9/16' },
+  { pct: '68.75%', split: '50% + 18.75% = 1/2 + 3/16', frac: '11/16' },
+  { pct: '78.57%', split: '50% + 28.57% = 1/2 + 2/7', frac: '11/14' },
+  { pct: '83.33%', split: '100% − 16.67% = 1 − 1/6', frac: '5/6' },
+  { pct: '91.67%', split: '100% − 8.33% = 1 − 1/12', frac: '11/12' },
+  { pct: '112.5%', split: '100% + 12.5% = 1 + 1/8', frac: '9/8' },
+  { pct: '137.5%', split: '100% + 37.5% = 1 + 3/8', frac: '11/8' }
+];
+
+// Full Dual-Language Vedic & Shortcut Tricks Catalog
+const VEDIC_TRICKS_CATALOG = [
+  {
+    title_en: 'Base 100 Multiplication (Below & Above 100)',
+    title_hi: 'बेस 100 गुणा विधि (100 के निकट संख्याएँ)',
+    tag_en: 'Base Method',
+    tag_hi: 'आधार विधि',
+    example: '97 × 94 = 9118  |  104 × 108 = 11232',
+    steps_en: '1. Deviations from 100: (−3) and (−6). Multiply: (−3)×(−6) = 18.\n2. Cross-add: 97 + (−6) = 91 → Join: 9118.',
+    steps_hi: '1. 100 से अंतर: (−3) और (−6)। गुणा करें: (−3)×(−6) = 18।\n2. तिरछा जोड़ें: 97 + (−6) = 91 → जोड़कर लिखें: 9118।'
+  },
+  {
+    title_en: 'Base 50 & Base 200 Multiplication',
+    title_hi: 'बेस 50 और बेस 200 गुणा ट्रिक',
+    tag_en: 'Sub-Base',
+    tag_hi: 'उप-आधार',
+    example: '54 × 56 = 3024  |  198 × 196 = 38808',
+    steps_en: '1. Base 50 is 100/2: (54 + 6) ÷ 2 = 30; 4 × 6 = 24 → 3024.\n2. Base 200 is 100×2: (198 − 4) × 2 = 388; (−2)×(−4) = 08 → 38808.',
+    steps_hi: '1. बेस 50 (100/2): (54 + 6) ÷ 2 = 30; और 4 × 6 = 24 → 3024।\n2. बेस 200 (100×2): (198 − 4) × 2 = 388; और (−2)×(−4) = 08 → 38808।'
+  },
+  {
+    title_en: 'Ending in 5 & Same-Tens-Digit (Units Sum = 10)',
+    title_hi: 'अंत में 5 वाले वर्ग और समान दहाई अंक गुणा',
+    tag_en: 'Ekadhikena',
+    tag_hi: 'एकाधिकेन सूत्र',
+    example: '75² = 5625  |  115² = 13225  |  43 × 47 = 2021',
+    steps_en: '1. Multiply tens digit by (tens + 1): 7 × 8 = 56, 11 × 12 = 132, 4 × 5 = 20.\n2. Append product of unit digits (5×5=25 or 3×7=21).',
+    steps_hi: '1. दहाई अंक को अगली संख्या से गुणा करें: 7 × 8 = 56, 11 × 12 = 132, 4 × 5 = 20।\n2. पीछे इकाई अंकों का गुणनफल (5×5=25 या 3×7=21) लगा दें।'
+  },
+  {
+    title_en: 'Lightning Multipliers (×11, ×12, ×15, ×25, ×125)',
+    title_hi: 'सुपरफास्ट गुणक (×11, ×12, ×15, ×25, ×125)',
+    tag_en: 'Fast Multiplier',
+    tag_hi: 'तेज़ गुणा',
+    example: '354 × 11 = 3894  |  64 × 25 = 1600  |  48 × 125 = 6000',
+    steps_en: '1. ×11: Keep ends, add adjacent pairs (3 | 3+5 | 5+4 | 4 = 3894).\n2. ×25 = ÷4 × 100 (64÷4 = 16 → 1600). ×125 = ÷8 × 1000 (48÷8 = 6 → 6000).',
+    steps_hi: '1. ×11: किनारे के अंक रखें और पड़ोसी अंक जोड़ें (3 | 3+5 | 5+4 | 4 = 3894)।\n2. ×25 = ÷4 × 100 (64÷4 = 16 → 1600)। ×125 = ÷8 × 1000 (48÷8 = 6 → 6000)।'
+  },
+  {
+    title_en: 'Non-Perfect Square Root Estimation',
+    title_hi: 'अपूर्ण वर्गमूल का सटीक अनुमान',
+    tag_en: 'Approximation',
+    tag_hi: 'अनुमान विधि',
+    example: '√50 ≈ 7.07  |  √68 ≈ 8.25',
+    steps_en: '1. Formula: √(x ± y) ≈ √x ± y / (2√x).\n2. √(49 + 1) ≈ 7 + 1/(2×7) = 7 + 1/14 = 7.07.',
+    steps_hi: '1. सूत्र: √(x ± y) ≈ √x ± y / (2√x)।\n2. √(49 + 1) ≈ 7 + 1/(2×7) = 7 + 1/14 = 7.07।'
+  },
+  {
+    title_en: 'Digital Sum (Mod 9) & Unit Digit Elimination',
+    title_hi: 'डिजिटल सम (Mod 9) और इकाई अंक विकल्प कटौती',
+    tag_en: 'MCQ Sniper',
+    tag_hi: 'MCQ ट्रिक',
+    example: '237⁴³ × 583²⁹ → Unit Digit = 9',
+    steps_en: '1. Unit cycle of 7 & 3 repeats every 4 powers: 43 mod 4 = 3 → 7³ = 343 (3).\n2. 29 mod 4 = 1 → 3¹ = 3. Multiply unit digits: 3 × 3 = 9.',
+    steps_hi: '1. 7 और 3 की घात का इकाई अंक हर 4 घात पर दोहराता है: 43 mod 4 = 3 → 7³ = 343 (3)।\n2. 29 mod 4 = 1 → 3¹ = 3। इकाई अंक गुणा करें: 3 × 3 = 9।'
+  }
+];
+
+function switchVaultSub(sub) {
+  vaultSubTab = sub;
+  document.querySelectorAll('.vsub-btn').forEach(b => {
+    b.classList.remove('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-xs', 'font-bold');
+    b.classList.add('text-slate-600', 'dark:text-slate-400', 'font-semibold');
+  });
+  const active = document.getElementById('vsub-' + sub);
+  active.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-semibold');
+  active.classList.add('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-xs', 'font-bold');
+  renderVault();
+}
+
+function toggleHideAnswers() {
+  hideVaultAnswers = !hideVaultAnswers;
+  const btn = document.getElementById('hideAnswersBtn');
+  const lbl = document.getElementById('hideAnswersLabel');
+  if (hideVaultAnswers) {
+    btn.classList.add('border-amber-500', 'bg-amber-50', 'dark:bg-amber-950/60', 'text-amber-700', 'dark:text-amber-300');
+    lbl.textContent = t('tapToReveal');
+  } else {
+    btn.classList.remove('border-amber-500', 'bg-amber-50', 'dark:bg-amber-950/60', 'text-amber-700', 'dark:text-amber-300');
+    lbl.textContent = t('hideAnswers');
+  }
+  renderVault();
+}
+
+function revealSingleCell(el) {
+  if (!hideVaultAnswers) return;
+  el.classList.toggle('blur-none');
+  el.classList.toggle('opacity-100');
+  el.classList.remove('blur-sm', 'opacity-20');
+}
+
+/* Bilingual Web Speech Synthesis for Tables */
+function speakTable(n) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech synthesis not supported on this browser');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const isHi = appState.lang === 'hi';
+  let lines = [];
+  for (let i = 1; i <= 10; i++) {
+    if (isHi) {
+      lines.push(`${n} गुणा ${i} बराबर ${n * i}`);
+    } else {
+      lines.push(`${n} times ${i} is ${n * i}`);
+    }
+  }
+  const utter = new SpeechSynthesisUtterance(lines.join('. '));
+  utter.lang = isHi ? 'hi-IN' : 'en-IN';
+  utter.rate = 1.05;
+  window.speechSynthesis.speak(utter);
+  showToast(`${t('toastReadingTable')} ${n}...`);
+}
+
+function renderVault() {
+  const container = document.getElementById('vaultContent');
+  const q = document.getElementById('vaultSearchInput').value.trim().toLowerCase();
+  const blurClass = hideVaultAnswers ? 'blur-sm opacity-20 cursor-pointer transition-all' : '';
+  const isHi = appState.lang === 'hi';
+
+  if (vaultSubTab === 'tables') {
+    const start = hardTablesOnly ? 12 : 1;
+    let nums = [];
+    for (let i = start; i <= 30; i++) {
+      if (!q || String(i).includes(q)) nums.push(i);
+    }
+    if (!nums.includes(selectedTableNum) && nums.length > 0) selectedTableNum = nums[0];
+
+    let pillsHtml = nums.map(n => `
+      <button onclick="selectedTableNum=${n}; renderVault()" class="px-2.5 py-1.5 rounded-xl tabular-nums text-xs font-extrabold transition ${selectedTableNum === n ? 'bg-blue-600 text-white shadow-xs' : 'bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'}">${n}</button>
+    `).join('');
+
+    let rowsHtml = '';
+    for (let i = 1; i <= 10; i++) {
+      rowsHtml += `
+        <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+          <span class="tabular-nums text-sm font-bold text-slate-700 dark:text-slate-300">${selectedTableNum} × ${i}</span>
+          <span onclick="revealSingleCell(this)" class="tabular-nums text-base font-extrabold text-blue-600 dark:text-blue-400 ${blurClass}">${selectedTableNum * i}</span>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between">
+        <button onclick="hardTablesOnly=!hardTablesOnly; renderVault()" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${hardTablesOnly ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300' : 'bg-white dark:bg-gray-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'}">
+          ${hardTablesOnly ? t('focusHardTables') : t('showingAllTables')}
+        </button>
+        <button onclick="speakTable(${selectedTableNum})" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 active:scale-95">
+          <span>${t('speakBtn')} ${selectedTableNum}</span>
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">${pillsHtml}</div>
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between pb-1 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-extrabold text-slate-500">${t('tableOfTitle')} ${selectedTableNum}</span>
+          <span class="text-[10px] font-bold text-slate-400">${t('oneToTen')}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">${rowsHtml}</div>
+      </div>
+    `;
+  } else if (vaultSubTab === 'sqcubes') {
+    let cards = '';
+    for (let i = 1; i <= 30; i++) {
+      const sq = i * i;
+      const cu = i * i * i;
+      if (q && !String(i).includes(q) && !String(sq).includes(q) && !String(cu).includes(q)) continue;
+      cards += `
+        <div class="p-2.5 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/70 flex items-center justify-center tabular-nums font-extrabold text-sm text-blue-600 dark:text-blue-400">${i}</div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 font-bold">${t('squareLbl')} (${i}²)</div>
+            <div onclick="revealSingleCell(this)" class="tabular-nums text-sm font-extrabold text-slate-900 dark:text-white ${blurClass}">${sq}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 font-bold">${t('cubeLbl')} (${i}³)</div>
+            <div onclick="revealSingleCell(this)" class="tabular-nums text-sm font-extrabold text-emerald-600 dark:text-emerald-400 ${blurClass}">${cu}</div>
+          </div>
+        </div>
+      `;
+    }
+    container.innerHTML = `
+      <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 text-[11px] text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+        ${t('unitDigitTip')}
+      </div>
+      <div class="space-y-1.5">${cards}</div>
+    `;
+  } else if (vaultSubTab === 'fractions') {
+    const splitsHtml = FRACTION_SPLITS.filter(s =>
+      !q || s.pct.includes(q) || s.split.toLowerCase().includes(q) || s.frac.includes(q)
+    ).map(s => `
+      <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60 flex items-center justify-between">
+        <div>
+          <span class="tabular-nums text-xs font-extrabold text-indigo-700 dark:text-indigo-300">${s.pct}</span>
+          <div class="tabular-nums text-[10.5px] text-slate-600 dark:text-slate-400 mt-0.5">${s.split}</div>
+        </div>
+        <span onclick="revealSingleCell(this)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white tabular-nums text-xs font-extrabold ${blurClass}">${s.frac}</span>
+      </div>
+    `).join('');
+
+    const rows = FRACTION_DATA.filter(item =>
+      !q || item.frac.includes(q) || item.dec.toLowerCase().includes(q) || item.mixed.includes(q)
+    ).map(item => `
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/70 tabular-nums text-sm font-extrabold text-blue-600 dark:text-blue-400">${item.frac}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${item.group === 'Base' ? t('baseGroup') : t('multGroup')}</span>
+        </div>
+        <div onclick="revealSingleCell(this)" class="flex items-center gap-3 ${blurClass}">
+          <span class="tabular-nums text-sm font-extrabold text-slate-900 dark:text-white">${item.mixed}</span>
+          <span class="tabular-nums text-xs font-bold text-emerald-600 dark:text-emerald-400">(${item.dec})</span>
+        </div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${t('splitChainHeading')}</span>
+          <button onclick="launchTopicQuickDrill('percentage')" class="text-[10.5px] font-bold text-blue-600 dark:text-blue-400">${t('drillSplitsBtn')}</button>
+        </div>
+        ${splitsHtml}
+      </div>
+      <div class="space-y-1.5 pt-1">
+        <div class="px-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">${t('standardChartHeading')}</div>
+        ${rows}
+      </div>
+    `;
+  } else if (vaultSubTab === 'indices') {
+    const p2 = [1,2,3,4,5,6,7,8,9,10,11,12].map(e => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-center"><div class="text-[10px] font-bold text-slate-400">2<sup>${e}</sup></div><div onclick="revealSingleCell(this)" class="tabular-nums text-xs font-extrabold text-blue-600 dark:text-blue-400 ${blurClass}">${Math.pow(2,e)}</div></div>`).join('');
+    const p3 = [1,2,3,4,5,6,7].map(e => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-center"><div class="text-[10px] font-bold text-slate-400">3<sup>${e}</sup></div><div onclick="revealSingleCell(this)" class="tabular-nums text-xs font-extrabold text-emerald-600 dark:text-emerald-400 ${blurClass}">${Math.pow(3,e)}</div></div>`).join('');
+    const p5 = [1,2,3,4,5].map(e => `<div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-center"><div class="text-[10px] font-bold text-slate-400">5<sup>${e}</sup></div><div onclick="revealSingleCell(this)" class="tabular-nums text-xs font-extrabold text-purple-600 dark:text-purple-400 ${blurClass}">${Math.pow(5,e)}</div></div>`).join('');
+
+    container.innerHTML = `
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2">
+        <h4 class="text-xs font-extrabold text-slate-700 dark:text-slate-200">${t('powersOf2')}</h4>
+        <div class="grid grid-cols-4 gap-1.5">${p2}</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2">
+        <h4 class="text-xs font-extrabold text-slate-700 dark:text-slate-200">${t('powersOf3')}</h4>
+        <div class="grid grid-cols-4 gap-1.5">${p3}</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-2">
+        <h4 class="text-xs font-extrabold text-slate-700 dark:text-slate-200">${t('powersOf5')}</h4>
+        <div class="grid grid-cols-5 gap-1.5">${p5}</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+        <h4 class="font-extrabold text-slate-800 dark:text-white">${t('indicesLawsHeading')}</h4>
+        <div class="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">a<sup>m</sup> × a<sup>n</sup> = a<sup>m+n</sup></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">(a<sup>m</sup>)<sup>n</sup> = a<sup>m×n</sup></div>
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">a<sup>−n</sup> = 1 / a<sup>n</sup></div>
+        </div>
+        <p class="text-[11px] text-slate-500 pt-1 leading-relaxed">${t('vbodmasOrder')}</p>
+      </div>
+    `;
+  } else if (vaultSubTab === 'vedic') {
+    const filteredTricks = VEDIC_TRICKS_CATALOG.filter(item => {
+      const title = isHi ? item.title_hi : item.title_en;
+      const tag = isHi ? item.tag_hi : item.tag_en;
+      const steps = isHi ? item.steps_hi : item.steps_en;
+      return !q || title.toLowerCase().includes(q) || tag.toLowerCase().includes(q) || item.example.toLowerCase().includes(q) || steps.toLowerCase().includes(q);
+    });
+    const cardsHtml = filteredTricks.map(item => `
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold text-slate-900 dark:text-white">${isHi ? item.title_hi : item.title_en}</h4>
+          <span class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 text-[9.5px] font-extrabold shrink-0">${isHi ? item.tag_hi : item.tag_en}</span>
+        </div>
+        <div onclick="revealSingleCell(this)" class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 tabular-nums text-xs font-extrabold text-emerald-600 dark:text-emerald-400 ${blurClass}">
+          ${item.example}
+        </div>
+        <div class="text-[11px] text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">
+          ${isHi ? item.steps_hi : item.steps_en}
+        </div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">${t('vedicHeading')}</span>
+        <button onclick="launchTopicQuickDrill('vedic')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[10.5px] font-bold active:scale-95">${t('practiceTricksBtn')}</button>
+      </div>
+      <div class="space-y-2">${cardsHtml}</div>
+    `;
+  }
+}
+
+function launchTopicQuickDrill(topicId) {
+  selectedTopics = new Set([topicId]);
+  renderTopicChips();
+  switchMainTab('practice');
+  setPracticeMode('endless');
+}
+
+/* ============================================================================
+   7. UNIVERSAL WRITE PRACTICE ENGINE, CUSTOM SETUP & SMART MIX MODE
+   ============================================================================ */
+const UNIVERSAL_TOPIC_IDS = [
+  'tables', 'squares', 'cubes', 'fractions', 'percentage',
+  'bodmas', 'indices', 'roots_est', 'vedic', 'unit_div'
+];
+
+let selectedTopics = new Set(appState.practiceConfig?.topics || UNIVERSAL_TOPIC_IDS);
+if (selectedTopics.size === 0) selectedTopics = new Set(UNIVERSAL_TOPIC_IDS);
+
+let practiceMode = 'endless';
+let smartMixActive = true;
+let mixRotationQueue = [];
+let lastQuestionPrompt = '';
+let currentPracticeQ = null;
+let typedBuffer = '';
+let qStartTime = 0;
+let liveQInterval = null;
+let blitzInterval = null;
+let blitzRemaining = 60;
+let sessionSolvedCount = 0;
+let sessionTotalMs = 0;
+let lockInput = false;
+
+// Custom Session Goal Tracking
+let activeGoalType = appState.practiceConfig?.goalType || 'endless';
+let activeGoalValue = Number(appState.practiceConfig?.goalValue || 0);
+let customSprintInterval = null;
+let customSprintRemaining = 0;
+
+// Mental Chain state
+let chainStepTimer = null;
+let chainIsPlaying = false;
+
+// Daily 10-Min Warm-Up state
+let warmupActive = false;
+let warmupInterval = null;
+let warmupSecondsLeft = 600;
+const WARMUP_STAGES = [
+  { name_en: 'Stage 1/4: Tables & Sq/Cubes', name_hi: 'चरण 1/4: पहाड़े और वर्ग/घन', startSec: 600, endSec: 480, topics: ['tables', 'squares', 'cubes'] },
+  { name_en: 'Stage 2/4: Frac ↔ % & Splits', name_hi: 'चरण 2/4: भिन्न ↔ % और स्प्लिट', startSec: 480, endSec: 300, topics: ['fractions', 'percentage'] },
+  { name_en: 'Stage 3/4: BODMAS, Indices & Vedic', name_hi: 'चरण 3/4: BODMAS, घातांक और वैदिक', startSec: 300, endSec: 120, topics: ['bodmas', 'indices', 'vedic'] },
+  { name_en: 'Stage 4/4: Mixed PYQ Sprint (<25s)', name_hi: 'चरण 4/4: मिश्रित PYQ स्प्रिंट (<25s)', startSec: 120, endSec: 0, topics: ['vedic', 'bodmas', 'percentage', 'roots_est'] }
+];
+
+function syncCustomSetupInputsFromState() {
+  const cfg = appState.practiceConfig || DEFAULT_STATE.practiceConfig;
+  document.getElementById('rangeTablesMin').value = cfg.tablesMin ?? 12;
+  document.getElementById('rangeTablesMax').value = cfg.tablesMax ?? 30;
+  document.getElementById('rangeSquaresMin').value = cfg.squaresMin ?? 11;
+  document.getElementById('rangeSquaresMax').value = cfg.squaresMax ?? 30;
+  document.getElementById('rangeCubesMin').value = cfg.cubesMin ?? 4;
+  document.getElementById('rangeCubesMax').value = cfg.cubesMax ?? 30;
+  document.getElementById('rangePctMin').value = cfg.pctMin ?? 1;
+  document.getElementById('rangePctMax').value = cfg.pctMax ?? 100;
+  document.getElementById('pctHardDecimalsOnly').checked = !!cfg.pctHardDecimals;
+  document.getElementById('sessionGoalType').value = cfg.goalType || 'endless';
+  onSessionGoalTypeChange(cfg.goalValue);
+}
+
+function onSessionGoalTypeChange(presetVal) {
+  const type = document.getElementById('sessionGoalType').value;
+  const valSelect = document.getElementById('sessionGoalValue');
+  const isHi = appState.lang === 'hi';
+  if (type === 'endless') {
+    valSelect.innerHTML = `<option value="0">∞ ${isHi ? 'असीमित' : 'Unlimited'}</option>`;
+  } else if (type === 'count') {
+    valSelect.innerHTML = [10, 20, 30, 50].map(n =>
+      `<option value="${n}">${n} ${isHi ? 'प्रश्न' : 'Qs'}</option>`
+    ).join('');
+    if (presetVal && [10, 20, 30, 50].includes(Number(presetVal))) valSelect.value = String(presetVal);
+  } else if (type === 'timed') {
+    valSelect.innerHTML = [60, 180, 300].map(sec =>
+      `<option value="${sec}">${sec / 60} ${isHi ? 'मिनट' : 'Min'}</option>`
+    ).join('');
+    if (presetVal && [60, 180, 300].includes(Number(presetVal))) valSelect.value = String(presetVal);
+  }
+}
+
+function toggleCustomSetupPanel() {
+  const drawer = document.getElementById('customSetupDrawer');
+  const opening = drawer.classList.contains('hidden');
+  if (opening) syncCustomSetupInputsFromState();
+  drawer.classList.toggle('hidden');
+}
+
+function renderTopicChips() {
+  const container = document.getElementById('topicChipsContainer');
+  container.innerHTML = UNIVERSAL_TOPIC_IDS.map(id => {
+    const active = selectedTopics.has(id);
+    return `<button onclick="toggleTopic('${id}')" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition border ${active ? 'bg-blue-600 text-white border-blue-600 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'}">${active ? '✓ ' : ''}${getTopicName(id)}</button>`;
+  }).join('');
+  document.getElementById('selectedTopicsCount').textContent = selectedTopics.size;
+  updateMixStatusBadge();
+}
+
+function updateMixStatusBadge() {
+  const pill = document.getElementById('mixModeStatusPill');
+  if (!pill) return;
+  if (practiceMode !== 'endless' && practiceMode !== 'blitz') {
+    pill.classList.add('hidden');
+    return;
+  }
+  if (smartMixActive && selectedTopics.size === UNIVERSAL_TOPIC_IDS.length) {
+    pill.textContent = t('mixBadgeActive');
+    pill.classList.remove('hidden');
+  } else if (selectedTopics.size >= 2) {
+    pill.textContent = `${t('customMixBadgeActive')} (${selectedTopics.size})`;
+    pill.classList.remove('hidden');
+  } else {
+    pill.classList.add('hidden');
+  }
+}
+
+function toggleTopic(id) {
+  smartMixActive = false;
+  if (selectedTopics.has(id) && selectedTopics.size > 1) {
+    selectedTopics.delete(id);
+  } else {
+    selectedTopics.add(id);
+  }
+  mixRotationQueue = [];
+  renderTopicChips();
+}
+
+function selectAllTopics() {
+  selectedTopics = new Set(UNIVERSAL_TOPIC_IDS);
+  smartMixActive = true;
+  mixRotationQueue = [];
+  renderTopicChips();
+}
+
+function clampRange(minVal, maxVal, lo, hi) {
+  let a = Math.max(lo, Math.min(hi, Number(minVal) || lo));
+  let b = Math.max(lo, Math.min(hi, Number(maxVal) || hi));
+  if (a > b) [a, b] = [b, a];
+  return [a, b];
+}
+
+function applyCustomPracticeSetup() {
+  const [tMin, tMax] = clampRange(document.getElementById('rangeTablesMin').value, document.getElementById('rangeTablesMax').value, 1, 30);
+  const [sMin, sMax] = clampRange(document.getElementById('rangeSquaresMin').value, document.getElementById('rangeSquaresMax').value, 1, 30);
+  const [cMin, cMax] = clampRange(document.getElementById('rangeCubesMin').value, document.getElementById('rangeCubesMax').value, 1, 30);
+  const [pMin, pMax] = clampRange(document.getElementById('rangePctMin').value, document.getElementById('rangePctMax').value, 1, 100);
+  const pctHard = document.getElementById('pctHardDecimalsOnly').checked;
+  const gType = document.getElementById('sessionGoalType').value;
+  const gVal = Number(document.getElementById('sessionGoalValue').value || 0);
+
+  appState.practiceConfig = {
+    topics: Array.from(selectedTopics),
+    tablesMin: tMin,
+    tablesMax: tMax,
+    squaresMin: sMin,
+    squaresMax: sMax,
+    cubesMin: cMin,
+    cubesMax: cMax,
+    pctMin: pMin,
+    pctMax: pMax,
+    pctHardDecimals: pctHard,
+    goalType: gType,
+    goalValue: gVal
+  };
+  saveState();
+
+  activeGoalType = gType;
+  activeGoalValue = gVal;
+  sessionSolvedCount = 0;
+  sessionTotalMs = 0;
+  mixRotationQueue = [];
+  updateSessionStatsUI();
+
+  document.getElementById('customSetupDrawer').classList.add('hidden');
+  setPracticeMode('endless');
+  setupCustomGoalTimers();
+  showToast(t('toastCustomSetupSaved'));
+}
+
+function setupCustomGoalTimers() {
+  clearInterval(customSprintInterval);
+  const blitzBox = document.getElementById('blitzTimerBox');
+  const liveBox = document.getElementById('liveQTimerBox');
+
+  if (practiceMode === 'blitz' || warmupActive) return;
+
+  if (activeGoalType === 'timed' && activeGoalValue > 0) {
+    customSprintRemaining = activeGoalValue;
+    blitzBox.classList.remove('hidden');
+    liveBox.classList.add('hidden');
+    const fmt = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    document.getElementById('blitzTimerText').textContent = fmt(customSprintRemaining);
+    customSprintInterval = setInterval(() => {
+      customSprintRemaining--;
+      document.getElementById('blitzTimerText').textContent = fmt(Math.max(0, customSprintRemaining));
+      if (customSprintRemaining <= 0) {
+        clearInterval(customSprintInterval);
+        playTone('success');
+        showToast(`${t('toastGoalReached')} ${sessionSolvedCount}`);
+        activeGoalType = 'endless';
+        blitzBox.classList.add('hidden');
+        liveBox.classList.remove('hidden');
+      }
+    }, 1000);
+  } else {
+    blitzBox.classList.add('hidden');
+    liveBox.classList.remove('hidden');
+  }
+}
+
+function launchSmartMixMode() {
+  selectedTopics = new Set(UNIVERSAL_TOPIC_IDS);
+  smartMixActive = true;
+  mixRotationQueue = [];
+  activeGoalType = 'endless';
+  activeGoalValue = 0;
+  clearInterval(customSprintInterval);
+  renderTopicChips();
+  document.getElementById('customSetupDrawer').classList.add('hidden');
+  setPracticeMode('endless');
+  showToast(t('toastSmartMixStarted'));
+}
+
+function setPracticeMode(mode) {
+  practiceMode = mode;
+  clearTimeout(chainStepTimer);
+  chainIsPlaying = false;
+
+  document.querySelectorAll('.pmode-btn').forEach(b => {
+    b.classList.remove('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-xs', 'font-bold');
+    b.classList.add('text-slate-600', 'dark:text-slate-400', 'font-semibold');
+  });
+  const active = document.getElementById('pmode-' + mode);
+  if (active) {
+    active.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-semibold');
+    active.classList.add('bg-white', 'dark:bg-slate-900', 'text-blue-600', 'dark:text-blue-400', 'shadow-xs', 'font-bold');
+  }
+
+  const isElimination = (mode === 'elimination');
+  const isDivisibility = (mode === 'divisibility');
+  const isChain = (mode === 'chain');
+
+  // Keep Universal Write Mode numpad visible for ALL modes except pure 4-option MCQ
+  document.getElementById('typedInputWrapper').classList.toggle('hidden', isElimination || isDivisibility);
+  document.getElementById('eliminationOptionsGrid').classList.toggle('hidden', !isElimination);
+  document.getElementById('divisibilityReflexGrid').classList.toggle('hidden', !isDivisibility);
+  document.getElementById('customNumpadContainer').classList.toggle('hidden', isElimination);
+  document.getElementById('chainSpeedBox').classList.toggle('hidden', !isChain);
+  document.getElementById('replayChainBtn').classList.toggle('hidden', !isChain);
+
+  clearInterval(blitzInterval);
+  const blitzBox = document.getElementById('blitzTimerBox');
+  const liveBox = document.getElementById('liveQTimerBox');
+
+  if (mode === 'blitz') {
+    blitzRemaining = 60;
+    sessionSolvedCount = 0;
+    sessionTotalMs = 0;
+    updateSessionStatsUI();
+    blitzBox.classList.remove('hidden');
+    liveBox.classList.add('hidden');
+    document.getElementById('blitzTimerText').textContent = '60s';
+    blitzInterval = setInterval(() => {
+      blitzRemaining--;
+      document.getElementById('blitzTimerText').textContent = blitzRemaining + 's';
+      if (blitzRemaining <= 0) {
+        clearInterval(blitzInterval);
+        playTone('success');
+        showToast(`${t('toastBlitzDone')} ${sessionSolvedCount}`);
+        setPracticeMode('endless');
+      }
+    }, 1000);
+  } else if (!warmupActive && activeGoalType !== 'timed') {
+    blitzBox.classList.add('hidden');
+    liveBox.classList.remove('hidden');
+  }
+
+  updateMixStatusBadge();
+  nextPracticeQuestion();
+}
+
+function toggleWarmupRoutine() {
+  if (warmupActive) {
+    stopWarmupRoutine(false);
+    return;
+  }
+  warmupActive = true;
+  warmupSecondsLeft = 600;
+  sessionSolvedCount = 0;
+  sessionTotalMs = 0;
+  updateSessionStatsUI();
+
+  document.getElementById('warmupActionBtn').textContent = t('stop10m');
+  document.getElementById('blitzTimerBox').classList.remove('hidden');
+  document.getElementById('liveQTimerBox').classList.add('hidden');
+
+  applyWarmupStageForTime(warmupSecondsLeft);
+
+  clearInterval(warmupInterval);
+  warmupInterval = setInterval(() => {
+    warmupSecondsLeft--;
+    const m = String(Math.floor(warmupSecondsLeft / 60)).padStart(2, '0');
+    const s = String(warmupSecondsLeft % 60).padStart(2, '0');
+    document.getElementById('blitzTimerText').textContent = `${m}:${s}`;
+    applyWarmupStageForTime(warmupSecondsLeft);
+
+    if (warmupSecondsLeft <= 0) {
+      stopWarmupRoutine(true);
+    }
+  }, 1000);
+}
+
+let lastAppliedWarmupStage = '';
+function applyWarmupStageForTime(secLeft) {
+  const isHi = appState.lang === 'hi';
+  const stage = WARMUP_STAGES.find(st => secLeft <= st.startSec && secLeft > st.endSec) || WARMUP_STAGES[3];
+  const stageTitle = isHi ? stage.name_hi : stage.name_en;
+  document.getElementById('warmupTitleText').textContent = stageTitle;
+  document.getElementById('warmupSubText').textContent = isHi
+    ? `हल किए: ${sessionSolvedCount} • तेज़ गति बनाए रखें!`
+    : `Solved: ${sessionSolvedCount} • Stay sharp!`;
+
+  if (lastAppliedWarmupStage !== stage.name_en) {
+    lastAppliedWarmupStage = stage.name_en;
+    selectedTopics = new Set(stage.topics);
+    renderTopicChips();
+    setPracticeMode('endless');
+    showToast(stageTitle);
+  }
+}
+
+function stopWarmupRoutine(completed) {
+  warmupActive = false;
+  lastAppliedWarmupStage = '';
+  clearInterval(warmupInterval);
+  document.getElementById('warmupTitleText').textContent = t('warmupTitle');
+  document.getElementById('warmupSubText').textContent = t('warmupSub');
+  document.getElementById('warmupActionBtn').textContent = t('start10m');
+  document.getElementById('blitzTimerBox').classList.add('hidden');
+  document.getElementById('liveQTimerBox').classList.remove('hidden');
+  if (completed) {
+    playTone('success');
+    showToast(`${t('toastWarmupDone')} ${sessionSolvedCount}`);
+  } else {
+    showToast(t('toastWarmupPaused'));
+  }
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function digitalSum(n) {
+  const abs = Math.abs(Math.round(n));
+  if (abs === 0) return 0;
+  const rem = abs % 9;
+  return rem === 0 ? 9 : rem;
+}
+
+function generateQuestionForTopic(topic) {
+  const cfg = appState.practiceConfig || DEFAULT_STATE.practiceConfig;
+
+  if (topic === 'tables') {
+    const tMin = cfg.tablesMin ?? 12;
+    const tMax = cfg.tablesMax ?? 30;
+    const a = randInt(tMin, tMax);
+    const b = randInt(2, 19);
+    return {
+      topic: 'tables',
+      topicLabel: `Tables (${tMin}–${tMax})`,
+      topicLabel_hi: `पहाड़े (${tMin}–${tMax})`,
+      prompt: `${a} × ${b} = ?`,
+      answers: [String(a * b)],
+      hint: `Step 1: ${a} × 10 = ${a * 10}\nStep 2: ${a} × ${b - 10} = ${a * (b - 10)} → Total = ${a * b}`,
+      hint_hi: `चरण 1: ${a} × 10 = ${a * 10}\nचरण 2: ${a} × ${b - 10} = ${a * (b - 10)} → कुल = ${a * b}`
+    };
+  }
+  if (topic === 'squares') {
+    const sMin = cfg.squaresMin ?? 11;
+    const sMax = cfg.squaresMax ?? 30;
+    const n = randInt(sMin, sMax);
+    return {
+      topic: 'squares',
+      topicLabel: `Squares (${sMin}–${sMax})`,
+      topicLabel_hi: `वर्ग (${sMin}–${sMax})`,
+      prompt: `${n}² = ?`,
+      answers: [String(n * n)],
+      hint: `Step 1: Unit digit is ${(n * n) % 10}\nStep 2: ${n} × ${n} = ${n * n}`,
+      hint_hi: `चरण 1: इकाई अंक ${(n * n) % 10} होगा\nचरण 2: ${n} × ${n} = ${n * n}`
+    };
+  }
+  if (topic === 'cubes') {
+    const cMin = cfg.cubesMin ?? 4;
+    const cMax = cfg.cubesMax ?? 30;
+    const n = randInt(cMin, cMax);
+    return {
+      topic: 'cubes',
+      topicLabel: `Cubes (${cMin}–${cMax})`,
+      topicLabel_hi: `घन (${cMin}–${cMax})`,
+      prompt: `${n}³ = ?`,
+      answers: [String(n * n * n)],
+      hint: `Step 1: ${n}² = ${n * n}\nStep 2: ${n * n} × ${n} = ${n * n * n}`,
+      hint_hi: `चरण 1: ${n}² = ${n * n}\nचरण 2: ${n * n} × ${n} = ${n * n * n}`
+    };
+  }
+  if (topic === 'fractions') {
+    const presets = [
+      { p: '1/8 in % = ?', phi: '1/8 का % मान = ?', a: ['12.5'], h: '100 ÷ 8 = 12.5%', hhi: '100 ÷ 8 = 12.5%' },
+      { p: '3/8 in % = ?', phi: '3/8 का % मान = ?', a: ['37.5'], h: '3 × 12.5% = 37.5%', hhi: '3 × 12.5% = 37.5%' },
+      { p: '5/8 in % = ?', phi: '5/8 का % मान = ?', a: ['62.5'], h: '5 × 12.5% = 62.5%', hhi: '5 × 12.5% = 62.5%' },
+      { p: '7/8 in % = ?', phi: '7/8 का % मान = ?', a: ['87.5'], h: '100% − 12.5% = 87.5%', hhi: '100% − 12.5% = 87.5%' },
+      { p: '1/16 in % = ?', phi: '1/16 का % मान = ?', a: ['6.25'], h: 'Half of 12.5% = 6.25%', hhi: '12.5% का आधा = 6.25%' },
+      { p: '3/16 in % = ?', phi: '3/16 का % मान = ?', a: ['18.75'], h: '3 × 6.25% = 18.75%', hhi: '3 × 6.25% = 18.75%' },
+      { p: '5/16 in % = ?', phi: '5/16 का % मान = ?', a: ['31.25'], h: '5 × 6.25% = 31.25%', hhi: '5 × 6.25% = 31.25%' },
+      { p: '37.5% as fraction?', phi: '37.5% को भिन्न में लिखें?', a: ['3/8'], h: '3 × 12.5% = 3/8', hhi: '3 × 12.5% = 3/8' },
+      { p: '62.5% as fraction?', phi: '62.5% को भिन्न में लिखें?', a: ['5/8'], h: '5 × 12.5% = 5/8', hhi: '5 × 12.5% = 5/8' },
+      { p: '87.5% as fraction?', phi: '87.5% को भिन्न में लिखें?', a: ['7/8'], h: '1 − 1/8 = 7/8', hhi: '1 − 1/8 = 7/8' },
+      { p: '16.67% as fraction?', phi: '16.67% को भिन्न में लिखें?', a: ['1/6'], h: '16⅔% = 1/6', hhi: '16⅔% = 1/6' },
+      { p: '83.33% as fraction?', phi: '83.33% को भिन्न में लिखें?', a: ['5/6'], h: '100% − 16.67% = 5/6', hhi: '100% − 16.67% = 5/6' },
+      { p: '14.28% as fraction?', phi: '14.28% को भिन्न में लिखें?', a: ['1/7'], h: '14 2/7% = 1/7', hhi: '14 2/7% = 1/7' },
+      { p: '46.67% as fraction?', phi: '46.67% को भिन्न में लिखें?', a: ['7/15'], h: '30% + 16.67% = 3/10 + 1/6 = 7/15', hhi: '30% + 16.67% = 3/10 + 1/6 = 7/15' },
+      { p: '56.25% as fraction?', phi: '56.25% को भिन्न में लिखें?', a: ['9/16'], h: '50% + 6.25% = 1/2 + 1/16 = 9/16', hhi: '50% + 6.25% = 1/2 + 1/16 = 9/16' }
+    ];
+    const pick = presets[randInt(0, presets.length - 1)];
+    return {
+      topic: 'fractions',
+      topicLabel: 'Fraction ↔ %',
+      topicLabel_hi: 'भिन्न ↔ प्रतिशत',
+      prompt: pick.p,
+      prompt_hi: pick.phi,
+      answers: pick.a,
+      hint: pick.h,
+      hint_hi: pick.hhi
+    };
+  }
+  if (topic === 'percentage') {
+    const pMin = cfg.pctMin ?? 1;
+    const pMax = cfg.pctMax ?? 100;
+    const hardOnly = !!cfg.pctHardDecimals;
+    const hardCases = [
+      () => {
+        const x = randInt(2, 9) * 80;
+        return { p: `37.5% of ${x}`, phi: `${x} का 37.5%`, a: String(0.375 * x), h: `Step 1: 37.5% = 3/8\nStep 2: 3/8 × ${x} = ${0.375 * x}`, hhi: `चरण 1: 37.5% = 3/8\nचरण 2: 3/8 × ${x} = ${0.375 * x}` };
+      },
+      () => {
+        const x = randInt(2, 9) * 80;
+        return { p: `62.5% of ${x}`, phi: `${x} का 62.5%`, a: String(0.625 * x), h: `Step 1: 62.5% = 5/8\nStep 2: 5/8 × ${x} = ${0.625 * x}`, hhi: `चरण 1: 62.5% = 5/8\nचरण 2: 5/8 × ${x} = ${0.625 * x}` };
+      },
+      () => {
+        const x = randInt(2, 12) * 60;
+        return { p: `83.33% of ${x}`, phi: `${x} का 83.33%`, a: String((5 * x) / 6), h: `Step 1: 83.33% = 5/6\nStep 2: 5/6 × ${x} = ${(5 * x) / 6}`, hhi: `चरण 1: 83.33% = 5/6\nचरण 2: 5/6 × ${x} = ${(5 * x) / 6}` };
+      },
+      () => {
+        const x = randInt(2, 8) * 150;
+        return { p: `46.67% of ${x}`, phi: `${x} का 46.67%`, a: String((7 * x) / 15), h: `Step 1: Split 30% + 16.67% = 7/15\nStep 2: 7/15 × ${x} = ${(7 * x) / 15}`, hhi: `चरण 1: 30% + 16.67% = 7/15\nचरण 2: 7/15 × ${x} = ${(7 * x) / 15}` };
+      },
+      () => {
+        const x = randInt(2, 9) * 80;
+        return { p: `12.5% of ${x}`, phi: `${x} का 12.5%`, a: String(x / 8), h: `Step 1: 12.5% = 1/8\nStep 2: ${x} ÷ 8 = ${x / 8}`, hhi: `चरण 1: 12.5% = 1/8\nचरण 2: ${x} ÷ 8 = ${x / 8}` };
+      }
+    ];
+
+    if (hardOnly || Math.random() < 0.45) {
+      const c = hardCases[randInt(0, hardCases.length - 1)]();
+      return {
+        topic: 'percentage',
+        topicLabel: hardOnly ? 'Hard Decimal %' : `Percentage (${pMin}–${pMax}%)`,
+        topicLabel_hi: hardOnly ? 'कठिन दशमलव %' : `प्रतिशत (${pMin}–${pMax}%)`,
+        prompt: `${c.p} = ?`,
+        prompt_hi: `${c.phi} = ?`,
+        answers: [c.a],
+        hint: c.h,
+        hint_hi: c.hhi
+      };
+    } else {
+      const pct = randInt(pMin, pMax);
+      const base = (pct % 5 === 0) ? randInt(2, 18) * 20 : randInt(2, 9) * 50;
+      const val = (pct * base) / 100;
+      return {
+        topic: 'percentage',
+        topicLabel: `Percentage (${pMin}–${pMax}%)`,
+        topicLabel_hi: `प्रतिशत (${pMin}–${pMax}%)`,
+        prompt: `${pct}% of ${base} = ?`,
+        prompt_hi: `${base} का ${pct}% = ?`,
+        answers: [String(val)],
+        hint: `Reverse trick: ${base}% of ${pct} = ${val}`,
+        hint_hi: `रिवर्स ट्रिक: ${pct} का ${base}% = ${val}`
+      };
+    }
+  }
+  if (topic === 'bodmas') {
+    const d = randInt(3, 12);
+    const q = randInt(4, 15);
+    const a = d * q;
+    const m = randInt(2, 8);
+    const add = randInt(5, 35);
+    const ans = q * m + add;
+    return {
+      topic: 'bodmas',
+      topicLabel: 'BODMAS Simplification',
+      topicLabel_hi: 'BODMAS सरलीकरण',
+      prompt: `${a} ÷ ${d} × ${m} + ${add}`,
+      answers: [String(ans)],
+      hint: `Step 1: ${a} ÷ ${d} = ${q}\nStep 2: (${q} × ${m}) + ${add} = ${ans}`,
+      hint_hi: `चरण 1: पहले भाग → ${a} ÷ ${d} = ${q}\nचरण 2: (${q} × ${m}) + ${add} = ${ans}`
+    };
+  }
+  if (topic === 'indices') {
+    const idxCases = [
+      () => { const e = randInt(5, 11); return { p: `2^${e} = ?`, a: String(Math.pow(2, e)), h: `2^5=32, 2^8=256, 2^10=1024`, hhi: `2^5=32, 2^8=256, 2^10=1024` }; },
+      () => { const e = randInt(3, 6); return { p: `3^${e} = ?`, a: String(Math.pow(3, e)), h: `3^3=27, 3^4=81, 3^5=243`, hhi: `3^3=27, 3^4=81, 3^5=243` }; },
+      () => { const e = randInt(3, 5); return { p: `5^${e} = ?`, a: String(Math.pow(5, e)), h: `5^3=125, 5^4=625`, hhi: `5^3=125, 5^4=625` }; },
+      () => ({ p: `16^(3/4) = ?`, a: '8', h: `(2^4)^(3/4) = 2^3 = 8`, hhi: `(2^4)^(3/4) = 2^3 = 8` }),
+      () => ({ p: `27^(2/3) = ?`, a: '9', h: `(3^3)^(2/3) = 3^2 = 9`, hhi: `(3^3)^(2/3) = 3^2 = 9` }),
+      () => ({ p: `32^(2/5) = ?`, a: '4', h: `(2^5)^(2/5) = 2^2 = 4`, hhi: `(2^5)^(2/5) = 2^2 = 4` }),
+      () => { const x = randInt(4, 9); return { p: `2^x = ${Math.pow(2, x)} → x = ?`, a: String(x), h: `2^${x} = ${Math.pow(2, x)} → x = ${x}`, hhi: `2^${x} = ${Math.pow(2, x)} → x = ${x}` }; },
+      () => { const x = randInt(3, 6); return { p: `3^x = ${Math.pow(3, x)} → x = ?`, a: String(x), h: `3^${x} = ${Math.pow(3, x)} → x = ${x}`, hhi: `3^${x} = ${Math.pow(3, x)} → x = ${x}` }; }
+    ];
+    const ic = idxCases[randInt(0, idxCases.length - 1)]();
+    return {
+      topic: 'indices',
+      topicLabel: 'Indices & Powers',
+      topicLabel_hi: 'घातांक और करणी',
+      prompt: ic.p,
+      answers: [ic.a],
+      hint: ic.h,
+      hint_hi: ic.hhi
+    };
+  }
+  if (topic === 'vedic') {
+    const vType = randInt(1, 5);
+    if (vType === 1) {
+      const d1 = randInt(2, 9);
+      const d2 = randInt(2, 9);
+      const a = 100 - d1;
+      const b = 100 - d2;
+      const ans = a * b;
+      return {
+        topic: 'vedic',
+        topicLabel: 'Vedic Base 100',
+        topicLabel_hi: 'वैदिक बेस 100',
+        prompt: `${a} × ${b} = ?`,
+        answers: [String(ans)],
+        hint: `Step 1: Cross-subtract: ${a} − ${d2} = ${a - d2}\nStep 2: Multiply deficits: ${d1} × ${d2} = ${String(d1*d2).padStart(2,'0')} → ${ans}`,
+        hint_hi: `चरण 1: तिरछा घटाएं: ${a} − ${d2} = ${a - d2}\nचरण 2: अंतर गुणा करें: ${d1} × ${d2} = ${String(d1*d2).padStart(2,'0')} → ${ans}`
+      };
+    } else if (vType === 2) {
+      const d1 = randInt(2, 9);
+      const d2 = randInt(2, 9);
+      const a = 100 + d1;
+      const b = 100 + d2;
+      const ans = a * b;
+      return {
+        topic: 'vedic',
+        topicLabel: 'Vedic Base 100+',
+        topicLabel_hi: 'वैदिक बेस 100+',
+        prompt: `${a} × ${b} = ?`,
+        answers: [String(ans)],
+        hint: `Step 1: Cross-add: ${a} + ${d2} = ${a + d2}\nStep 2: Multiply surplus: ${d1} × ${d2} = ${String(d1*d2).padStart(2,'0')} → ${ans}`,
+        hint_hi: `चरण 1: तिरछा जोड़ें: ${a} + ${d2} = ${a + d2}\nचरण 2: अधिकता गुणा करें: ${d1} × ${d2} = ${String(d1*d2).padStart(2,'0')} → ${ans}`
+      };
+    } else if (vType === 3) {
+      const tens = randInt(4, 14);
+      const n = tens * 10 + 5;
+      const ans = n * n;
+      return {
+        topic: 'vedic',
+        topicLabel: 'Vedic Ending-in-5',
+        topicLabel_hi: 'अंत में 5 वर्ग ट्रिक',
+        prompt: `${n}² = ?`,
+        answers: [String(ans)],
+        hint: `Step 1: ${tens} × (${tens} + 1) = ${tens * (tens + 1)}\nStep 2: Append 25 → ${ans}`,
+        hint_hi: `चरण 1: ${tens} × (${tens} + 1) = ${tens * (tens + 1)}\nचरण 2: पीछे 25 लगाएं → ${ans}`
+      };
+    } else if (vType === 4) {
+      if (Math.random() < 0.5) {
+        const k = randInt(7, 24);
+        const a = k * 4;
+        return {
+          topic: 'vedic',
+          topicLabel: 'Fast ×25 Trick',
+          topicLabel_hi: 'तेज़ ×25 ट्रिक',
+          prompt: `${a} × 25 = ?`,
+          answers: [String(a * 25)],
+          hint: `Step 1: Divide by 4 → ${a} ÷ 4 = ${k}\nStep 2: Multiply by 100 → ${k * 100}`,
+          hint_hi: `चरण 1: 4 से भाग दें → ${a} ÷ 4 = ${k}\nचरण 2: 100 से गुणा करें → ${k * 100}`
+        };
+      } else {
+        const k = randInt(4, 16);
+        const a = k * 8;
+        return {
+          topic: 'vedic',
+          topicLabel: 'Fast ×125 Trick',
+          topicLabel_hi: 'तेज़ ×125 ट्रिक',
+          prompt: `${a} × 125 = ?`,
+          answers: [String(a * 125)],
+          hint: `Step 1: Divide by 8 → ${a} ÷ 8 = ${k}\nStep 2: Multiply by 1000 → ${k * 1000}`,
+          hint_hi: `चरण 1: 8 से भाग दें → ${a} ÷ 8 = ${k}\nचरण 2: 1000 से गुणा करें → ${k * 1000}`
+        };
+      }
+    } else {
+      const base = randInt(4, 12) * 100;
+      const root = randInt(12, 25);
+      const approxPct = Math.random() < 0.5 ? '24.98%' : '49.96%';
+      const mult = approxPct === '24.98%' ? 0.25 : 0.5;
+      const ans = Math.round(base * mult + root);
+      return {
+        topic: 'vedic',
+        topicLabel: 'IBPS Approximation',
+        topicLabel_hi: 'IBPS सन्निकटन (Approx)',
+        prompt: `${approxPct} of ${(base - 0.2).toFixed(1)} + √${root * root - 1} ≈ ?`,
+        prompt_hi: `${(base - 0.2).toFixed(1)} का ${approxPct} + √${root * root - 1} ≈ ?`,
+        answers: [String(ans)],
+        hint: `Step 1: ${approxPct} ≈ ${mult === 0.25 ? '1/4' : '1/2'} of ${base} = ${base * mult}\nStep 2: √${root*root} = ${root} → ${base * mult} + ${root} = ${ans}`,
+        hint_hi: `चरण 1: ${approxPct} ≈ ${base} का ${mult === 0.25 ? '1/4' : '1/2'} = ${base * mult}\nचरण 2: √${root*root} = ${root} → ${base * mult} + ${root} = ${ans}`
+      };
+    }
+  }
+  if (topic === 'roots_est') {
+    const modeR = randInt(1, 3);
+    if (modeR === 1) {
+      const root = randInt(12, 98);
+      const sq = root * root;
+      const tens = Math.floor(root / 10);
+      return {
+        topic: 'roots_est',
+        topicLabel: 'Perfect Square Root',
+        topicLabel_hi: 'पूर्ण वर्गमूल (√)',
+        prompt: `√${sq} = ?`,
+        answers: [String(root)],
+        hint: `Step 1: Range ${tens}0² (${tens*tens*100}) to ${tens+1}0² (${(tens+1)*(tens+1)*100})\nStep 2: Last digit ${sq % 10} → ${root}`,
+        hint_hi: `चरण 1: सीमा ${tens}0² (${tens*tens*100}) से ${tens+1}0² (${(tens+1)*(tens+1)*100})\nचरण 2: अंतिम अंक ${sq % 10} → उत्तर ${root}`
+      };
+    } else if (modeR === 2) {
+      const root = randInt(6, 30);
+      const cu = root * root * root;
+      return {
+        topic: 'roots_est',
+        topicLabel: 'Perfect Cube Root',
+        topicLabel_hi: 'पूर्ण घनमूल (∛)',
+        prompt: `∛${cu} = ?`,
+        answers: [String(root)],
+        hint: `Step 1: Drop last 3 digits → cube bracket gives tens digit\nStep 2: Unit digit of ${cu} gives ${root}`,
+        hint_hi: `चरण 1: अंतिम 3 अंक छोड़ें → दहाई का अंक निकालें\nचरण 2: ${cu} के इकाई अंक से उत्तर = ${root}`
+      };
+    } else {
+      const baseRoot = randInt(5, 15);
+      const baseSq = baseRoot * baseRoot;
+      const offset = randInt(1, Math.min(5, baseRoot - 1)) * (Math.random() < 0.5 ? 1 : -1);
+      const target = baseSq + offset;
+      const exactEst = baseRoot + offset / (2 * baseRoot);
+      return {
+        topic: 'roots_est',
+        topicLabel: 'Approx √ (±0.05)',
+        topicLabel_hi: 'अनुमानित √ (±0.05)',
+        prompt: `√${target} ≈ ? (2 dec)`,
+        prompt_hi: `√${target} ≈ ? (2 दशमलव)`,
+        answers: [exactEst.toFixed(2), exactEst.toFixed(1)],
+        numericTarget: exactEst,
+        tolerance: 0.05,
+        hint: `Step 1: Nearest square √${baseSq} = ${baseRoot}\nStep 2: ${baseRoot} ${offset >= 0 ? '+' : '−'} ${Math.abs(offset)}/(2×${baseRoot}) ≈ ${exactEst.toFixed(2)}`,
+        hint_hi: `चरण 1: निकटतम वर्ग √${baseSq} = ${baseRoot}\nचरण 2: ${baseRoot} ${offset >= 0 ? '+' : '−'} ${Math.abs(offset)}/(2×${baseRoot}) ≈ ${exactEst.toFixed(2)}`
+      };
+    }
+  }
+  if (topic === 'unit_div') {
+    // Universal Write Mode for Unit Digit (0-9) & Remainder/Divisibility!
+    if (Math.random() < 0.6) {
+      const bases = [237, 583, 412, 678, 894, 349];
+      const b1 = bases[randInt(0, bases.length - 1)];
+      const b2 = bases[randInt(0, bases.length - 1)];
+      const e1 = randInt(21, 67);
+      const e2 = randInt(19, 59);
+      const u1 = Math.pow(b1 % 10, (e1 % 4) || 4) % 10;
+      const u2 = Math.pow(b2 % 10, (e2 % 4) || 4) % 10;
+      const correctUnit = (u1 * u2) % 10;
+      return {
+        topic: 'unit_div',
+        topicLabel: 'Unit Digit Write',
+        topicLabel_hi: 'इकाई अंक लिखें',
+        prompt: `Unit digit of:\n${b1}^${e1} × ${b2}^${e2} = ?`,
+        prompt_hi: `इकाई अंक लिखें:\n${b1}^${e1} × ${b2}^${e2} = ?`,
+        answers: [String(correctUnit)],
+        hint: `Step 1: ${b1%10}^(${e1%4 || 4}) ends in ${u1}; ${b2%10}^(${e2%4 || 4}) ends in ${u2}\nStep 2: ${u1} × ${u2} ends in ${correctUnit}`,
+        hint_hi: `चरण 1: ${b1%10}^(${e1%4 || 4}) का इकाई अंक ${u1}; ${b2%10}^(${e2%4 || 4}) का ${u2}\nचरण 2: ${u1} × ${u2} का इकाई अंक = ${correctUnit}`
+      };
+    } else {
+      const primes = [7, 11, 13, 17, 19, 23, 29];
+      const p = primes[randInt(0, primes.length - 1)];
+      const mult = randInt(12, 42);
+      const rem = randInt(0, p - 1);
+      const num = p * mult + rem;
+      return {
+        topic: 'unit_div',
+        topicLabel: `Divisibility (÷ ${p})`,
+        topicLabel_hi: `विभाज्यता शेषफल (÷ ${p})`,
+        prompt: `Remainder when\n${num} ÷ ${p} = ?`,
+        prompt_hi: `शेषफल लिखें:\n${num} ÷ ${p} = ?`,
+        answers: [String(rem)],
+        hint: `Step 1: Nearest multiple is ${p} × ${mult} = ${p * mult}\nStep 2: ${num} − ${p * mult} = ${rem} (${rem === 0 ? 'Divisible!' : 'Remainder'})`,
+        hint_hi: `चरण 1: निकटतम गुणज ${p} × ${mult} = ${p * mult}\nचरण 2: ${num} − ${p * mult} = ${rem} (${rem === 0 ? 'पूर्ण विभाज्य!' : 'शेषफल'})`
+      };
+    }
+  }
+  if (topic === 'successive') {
+    const pairs = [
+      [10, 20], [20, 20], [20, -20], [-15, 20], [25, -20], [10, 10], [-10, -20], [30, -10]
+    ];
+    const [a, b] = pairs[randInt(0, pairs.length - 1)];
+    const net = a + b + (a * b) / 100;
+    return {
+      topic: 'successive',
+      topicLabel: 'Successive % Change',
+      topicLabel_hi: 'क्रमागत % परिवर्तन',
+      prompt: `${a > 0 ? '+' + a : a}% & ${b > 0 ? '+' + b : b}% → Net %?`,
+      prompt_hi: `${a > 0 ? '+' + a : a}% और ${b > 0 ? '+' + b : b}% → कुल %?`,
+      answers: [String(net)],
+      hint: `Step 1: a + b = ${a + b}\nStep 2: + (${a}×${b})/100 = ${(a*b)/100} → Net = ${net}%`,
+      hint_hi: `चरण 1: a + b = ${a + b}\nचरण 2: + (${a}×${b})/100 = ${(a*b)/100} → कुल = ${net}%`
+    };
+  }
+  if (topic === 'elimination') {
+    return generateEliminationMCQ();
+  }
+  return generateDivisibilityReflexQ();
+}
+
+function generateEliminationMCQ() {
+  if (Math.random() < 0.5) {
+    const bases = [237, 583, 412, 678, 894, 349];
+    const b1 = bases[randInt(0, bases.length - 1)];
+    const b2 = bases[randInt(0, bases.length - 1)];
+    const e1 = randInt(21, 67);
+    const e2 = randInt(19, 59);
+    const u1 = Math.pow(b1 % 10, (e1 % 4) || 4) % 10;
+    const u2 = Math.pow(b2 % 10, (e2 % 4) || 4) % 10;
+    const correctUnit = (u1 * u2) % 10;
+
+    const prefix = randInt(142, 895);
+    const correctOpt = `${prefix}${correctUnit}`;
+    let wrongUnits = [0,1,2,3,4,5,6,7,8,9].filter(d => d !== correctUnit).sort(() => Math.random() - 0.5);
+    const options = [
+      correctOpt,
+      `${prefix}${wrongUnits[0]}`,
+      `${prefix}${wrongUnits[1]}`,
+      `${prefix}${wrongUnits[2]}`
+    ].sort(() => Math.random() - 0.5);
+
+    return {
+      topic: 'elimination',
+      topicLabel: 'Unit Digit Elimination',
+      topicLabel_hi: 'इकाई अंक एलिमिनेशन',
+      isMCQ: true,
+      prompt: `Find Unit Digit match for:\n${b1}^${e1} × ${b2}^${e2}`,
+      prompt_hi: `इकाई अंक से सही विकल्प चुनें:\n${b1}^${e1} × ${b2}^${e2}`,
+      options,
+      correctOption: correctOpt,
+      answers: [correctOpt],
+      hint: `Step 1: ${b1%10}^(${e1%4 || 4}) ends in ${u1}; ${b2%10}^(${e2%4 || 4}) ends in ${u2}\nStep 2: ${u1} × ${u2} ends in ${correctUnit} → ${correctOpt}`,
+      hint_hi: `चरण 1: ${b1%10}^(${e1%4 || 4}) का इकाई अंक ${u1}; ${b2%10}^(${e2%4 || 4}) का ${u2}\nचरण 2: ${u1} × ${u2} का इकाई अंक ${correctUnit} → ${correctOpt}`
+    };
+  } else {
+    const a = randInt(124, 487);
+    const b = randInt(312, 689);
+    const c = randInt(115, 345);
+    const ans = a * b + c;
+    const c9 = digitalSum(ans);
+    const options = [
+      String(ans),
+      String(ans + 11),
+      String(ans - 13),
+      String(ans + 22)
+    ].sort(() => Math.random() - 0.5);
+
+    return {
+      topic: 'elimination',
+      topicLabel: 'Digital Sum (C9) Arena',
+      topicLabel_hi: 'डिजिटल सम (C9) एरीना',
+      isMCQ: true,
+      prompt: `Match via Digital Sum (C9):\n${a} × ${b} + ${c} = ?`,
+      prompt_hi: `डिजिटल सम (C9) से सही विकल्प चुनें:\n${a} × ${b} + ${c} = ?`,
+      options,
+      correctOption: String(ans),
+      answers: [String(ans)],
+      hint: `Step 1: C9(${a})=${digitalSum(a)}, C9(${b})=${digitalSum(b)}, C9(${c})=${digitalSum(c)}\nStep 2: (${digitalSum(a)}×${digitalSum(b)} + ${digitalSum(c)}) mod 9 = ${c9} → ${ans}`,
+      hint_hi: `चरण 1: C9(${a})=${digitalSum(a)}, C9(${b})=${digitalSum(b)}, C9(${c})=${digitalSum(c)}\nचरण 2: (${digitalSum(a)}×${digitalSum(b)} + ${digitalSum(c)}) mod 9 = ${c9} → ${ans}`
+    };
+  }
+}
+
+function generateDivisibilityReflexQ() {
+  const trickyPrimes = [7, 11, 13, 17, 19, 23, 29];
+  const p = trickyPrimes[randInt(0, trickyPrimes.length - 1)];
+  const isDiv = Math.random() < 0.5;
+  const mult = randInt(12, 48);
+  const num = isDiv ? (p * mult) : (p * mult + randInt(1, p - 1));
+
+  return {
+    topic: 'divisibility',
+    topicLabel: `Prime Hunter (÷ ${p})`,
+    topicLabel_hi: `अभाज्य विभाज्यता (÷ ${p})`,
+    isDivisibility: true,
+    isDivisibleAnswer: isDiv,
+    prompt: `Is ${num} divisible by ${p}?`,
+    prompt_hi: `क्या ${num} संख्या ${p} से विभाज्य है?`,
+    answers: [isDiv ? 'YES' : 'NO'],
+    hint: isDiv
+      ? `YES! ${num} = ${p} × ${mult} (Exact multiple)`
+      : `NO! Nearest multiple is ${p * mult} (${p} × ${mult}), remainder = ${num - p * mult}`,
+    hint_hi: isDiv
+      ? `हाँ! ${num} = ${p} × ${mult} (पूर्णतः विभाज्य)`
+      : `नहीं! निकटतम गुणज ${p * mult} (${p} × ${mult}), शेषफल = ${num - p * mult}`
+  };
+}
+
+function generateMentalChainQ() {
+  let val = randInt(12, 24);
+  const startVal = val;
+  const ops = [];
+
+  const m = randInt(3, 6);
+  val = val * m;
+  ops.push({ text: `× ${m}`, speak_en: `times ${m}`, speak_hi: `गुणा ${m}`, running: val });
+
+  const rem = val % 5;
+  const add = rem === 0 ? 15 : (5 - rem) + 10;
+  val = val + add;
+  ops.push({ text: `+ ${add}`, speak_en: `plus ${add}`, speak_hi: `जोड़ ${add}`, running: val });
+
+  val = val / 5;
+  ops.push({ text: `÷ 5`, speak_en: `divided by 5`, speak_hi: `भाग 5`, running: val });
+
+  const sub = randInt(4, Math.max(5, val - 3));
+  val = val - sub;
+  ops.push({ text: `− ${sub}`, speak_en: `minus ${sub}`, speak_hi: `घटाव ${sub}`, running: val });
+
+  const traceStrEn = `Start ${startVal} → ` + ops.map(o => `${o.text} (${o.running})`).join(' → ');
+  const traceStrHi = `शुरुआत ${startVal} → ` + ops.map(o => `${o.text} (${o.running})`).join(' → ');
+
+  return {
+    topic: 'bodmas',
+    topicLabel: 'No-Pen Mental Chain',
+    topicLabel_hi: 'बिना पेन मेंटल चेन',
+    isChain: true,
+    startVal,
+    ops,
+    prompt: `Start: ${startVal}`,
+    prompt_hi: `शुरुआत: ${startVal}`,
+    answers: [String(val)],
+    hint: traceStrEn,
+    hint_hi: traceStrHi
+  };
+}
+
+function playMentalChainSequence(qObj) {
+  clearTimeout(chainStepTimer);
+  chainIsPlaying = true;
+  const isHi = appState.lang === 'hi';
+  const paceMs = Number(document.getElementById('chainPaceSelect')?.value || 1800);
+  const promptEl = document.getElementById('qPromptText');
+
+  const speakPhrase = (txt) => {
+    if (!appState.sound || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = isHi ? 'hi-IN' : 'en-IN';
+      u.rate = 1.12;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+
+  promptEl.textContent = `${t('startPrompt')} ${qObj.startVal}`;
+  speakPhrase(isHi ? `शुरुआत ${qObj.startVal}` : `Start ${qObj.startVal}`);
+
+  let idx = 0;
+  const stepNext = () => {
+    if (!chainIsPlaying || currentPracticeQ !== qObj) return;
+    if (idx < qObj.ops.length) {
+      const op = qObj.ops[idx];
+      promptEl.textContent = `${t('stepLbl')} ${idx + 1}: ${op.text}`;
+      speakPhrase(isHi ? op.speak_hi : op.speak_en);
+      idx++;
+      chainStepTimer = setTimeout(stepNext, paceMs);
+    } else {
+      chainIsPlaying = false;
+      promptEl.textContent = t('finalAnswerPrompt');
+      speakPhrase(isHi ? 'अंतिम उत्तर लिखें' : 'Final answer');
+      qStartTime = performance.now();
+    }
+  };
+
+  chainStepTimer = setTimeout(stepNext, paceMs);
+}
+
+function restartMentalChain() {
+  if (currentPracticeQ && currentPracticeQ.isChain) {
+    playMentalChainSequence(currentPracticeQ);
+  } else {
+    nextPracticeQuestion();
+  }
+}
+
+function submitEliminationOption(selectedOpt) {
+  if (lockInput || !currentPracticeQ) return;
+  const isCorrect = selectedOpt === currentPracticeQ.correctOption;
+  const elapsed = performance.now() - qStartTime;
+
+  if (isCorrect) {
+    lockInput = true;
+    playTone('success');
+    sessionSolvedCount++;
+    sessionTotalMs += elapsed;
+    updateSessionStatsUI();
+    recordFactAttempt(currentPracticeQ, true, elapsed);
+    checkFixedQuestionGoalCompletion();
+
+    const card = document.getElementById('questionCard');
+    card.classList.remove('anim-correct');
+    void card.offsetWidth;
+    card.classList.add('anim-correct');
+
+    setTimeout(() => nextPracticeQuestion(), 140);
+  } else {
+    playTone('error');
+    recordFactAttempt(currentPracticeQ, false, elapsed);
+    showPracticeHint();
+    const card = document.getElementById('questionCard');
+    card.classList.remove('anim-wrong');
+    void card.offsetWidth;
+    card.classList.add('anim-wrong');
+  }
+}
+
+function submitDivisibilityChoice(userSaysYes) {
+  if (lockInput || !currentPracticeQ) return;
+  const expectedYes = typeof currentPracticeQ.isDivisibleAnswer === 'boolean'
+    ? currentPracticeQ.isDivisibleAnswer
+    : (currentPracticeQ.answers[0] === '0' || currentPracticeQ.answers[0] === 'YES');
+  const isCorrect = userSaysYes === expectedYes;
+  const elapsed = performance.now() - qStartTime;
+
+  if (isCorrect) {
+    lockInput = true;
+    playTone('success');
+    sessionSolvedCount++;
+    sessionTotalMs += elapsed;
+    updateSessionStatsUI();
+    recordFactAttempt(currentPracticeQ, true, elapsed);
+    checkFixedQuestionGoalCompletion();
+
+    const card = document.getElementById('questionCard');
+    card.classList.remove('anim-correct');
+    void card.offsetWidth;
+    card.classList.add('anim-correct');
+
+    setTimeout(() => nextPracticeQuestion(), 140);
+  } else {
+    playTone('error');
+    recordFactAttempt(currentPracticeQ, false, elapsed);
+    showPracticeHint();
+    const card = document.getElementById('questionCard');
+    card.classList.remove('anim-wrong');
+    void card.offsetWidth;
+    card.classList.add('anim-wrong');
+  }
+}
+
+function getWeakSpotFacts() {
+  return Object.values(appState.factHistory || {})
+    .filter(item => item.misses > 0 || item.avgMs > 2000)
+    .sort((a, b) => (b.misses * 1500 + b.avgMs) - (a.misses * 1500 + a.avgMs))
+    .slice(0, 15);
+}
+
+function getNextInterleavedTopic() {
+  const activePool = Array.from(selectedTopics).filter(id => UNIVERSAL_TOPIC_IDS.includes(id));
+  const pool = activePool.length > 0 ? activePool : UNIVERSAL_TOPIC_IDS;
+
+  if (pool.length === 1) return pool[0];
+
+  // Refill balanced shuffled queue so every selected topic rotates evenly without back-to-back repeats
+  mixRotationQueue = mixRotationQueue.filter(t => pool.includes(t));
+  if (mixRotationQueue.length === 0) {
+    mixRotationQueue = [...pool].sort(() => Math.random() - 0.5);
+    if (currentPracticeQ && mixRotationQueue[0] === currentPracticeQ.topic && mixRotationQueue.length > 1) {
+      [mixRotationQueue[0], mixRotationQueue[1]] = [mixRotationQueue[1], mixRotationQueue[0]];
+    }
+  }
+  return mixRotationQueue.shift();
+}
+
+function nextPracticeQuestion() {
+  typedBuffer = '';
+  lockInput = false;
+  clearTimeout(chainStepTimer);
+  const isHi = appState.lang === 'hi';
+  document.getElementById('typedValueText').textContent = '';
+  document.getElementById('qHintText').classList.add('hidden');
+
+  if (practiceMode === 'elimination') {
+    currentPracticeQ = generateEliminationMCQ();
+  } else if (practiceMode === 'divisibility') {
+    currentPracticeQ = generateDivisibilityReflexQ();
+  } else if (practiceMode === 'chain') {
+    currentPracticeQ = generateMentalChainQ();
+  } else if (practiceMode === 'weak') {
+    const weakList = getWeakSpotFacts();
+    if (weakList.length > 0) {
+      const pick = weakList[randInt(0, weakList.length - 1)];
+      currentPracticeQ = {
+        topic: pick.topic || 'tables',
+        topicLabel: 'Red Zone Drill (<2.0s)',
+        topicLabel_hi: 'रेड ज़ोन सुधार (<2.0s)',
+        prompt: pick.prompt,
+        answers: [pick.answer],
+        hint: `Missed ${pick.misses}x • Current Avg: ${(pick.avgMs/1000).toFixed(2)}s (Beat 2.0s!)`,
+        hint_hi: `${pick.misses} बार गलत • औसत समय: ${(pick.avgMs/1000).toFixed(2)}s (2.0s से कम करें!)`
+      };
+    } else {
+      showToast(t('toastRedZoneClear'));
+      const chosenTopic = getNextInterleavedTopic();
+      currentPracticeQ = generateQuestionForTopic(chosenTopic);
+    }
+  } else {
+    let attempts = 0;
+    let candidate = null;
+    do {
+      const chosenTopic = getNextInterleavedTopic();
+      candidate = generateQuestionForTopic(chosenTopic);
+      attempts++;
+    } while (candidate.prompt === lastQuestionPrompt && attempts < 5);
+    currentPracticeQ = candidate;
+  }
+
+  lastQuestionPrompt = currentPracticeQ.prompt;
+
+  // Toggle Yes/No helper buttons if a divisibility-style question appears in Write Mode
+  const showDivHelpers = (practiceMode === 'divisibility') || Boolean(currentPracticeQ.isDivisibility);
+  document.getElementById('divisibilityReflexGrid').classList.toggle('hidden', !showDivHelpers);
+
+  document.getElementById('qTopicBadge').textContent = isHi ? (currentPracticeQ.topicLabel_hi || currentPracticeQ.topicLabel) : currentPracticeQ.topicLabel;
+  document.getElementById('qPromptText').textContent = isHi ? (currentPracticeQ.prompt_hi || currentPracticeQ.prompt) : currentPracticeQ.prompt;
+
+  if (currentPracticeQ.isMCQ) {
+    const grid = document.getElementById('eliminationOptionsGrid');
+    grid.innerHTML = currentPracticeQ.options.map(opt => `
+      <button onclick="submitEliminationOption('${opt}')" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 border border-slate-300 dark:border-slate-700 tabular-nums text-sm font-extrabold text-slate-900 dark:text-white active:scale-95 transition">
+        ${opt}
+      </button>
+    `).join('');
+  }
+
+  qStartTime = performance.now();
+
+  if (currentPracticeQ.isChain) {
+    playMentalChainSequence(currentPracticeQ);
+  }
+}
+
+function startLiveQTimer() {
+  clearInterval(liveQInterval);
+  liveQInterval = setInterval(() => {
+    if (!qStartTime) return;
+    const sec = ((performance.now() - qStartTime) / 1000).toFixed(1);
+    document.getElementById('liveQTimer').textContent = sec + 's';
+  }, 100);
+}
+
+function stopLiveQTimer() {
+  clearInterval(liveQInterval);
+}
+
+function showPracticeHint() {
+  if (!currentPracticeQ) return;
+  const isHi = appState.lang === 'hi';
+  const el = document.getElementById('qHintText');
+  el.textContent = isHi ? (currentPracticeQ.hint_hi || currentPracticeQ.hint) : currentPracticeQ.hint;
+  el.classList.remove('hidden');
+}
+
+function recordFactAttempt(qObj, isCorrect, elapsedMs) {
+  appState.totalSolved++;
+  if (isCorrect) appState.totalCorrect++;
+  appState.totalTimeMs += elapsedMs;
+
+  if (appState.topicStats[qObj.topic]) {
+    appState.topicStats[qObj.topic].attempts++;
+    if (isCorrect) appState.topicStats[qObj.topic].correct++;
+    appState.topicStats[qObj.topic].timeMs += elapsedMs;
+  }
+
+  if (!qObj.isChain) {
+    const key = qObj.prompt.replace(/\s+/g, ' ').trim();
+    const existing = appState.factHistory[key] || {
+      prompt: key,
+      answer: qObj.answers[0],
+      topic: qObj.topic,
+      misses: 0,
+      avgMs: elapsedMs,
+      attempts: 0
+    };
+    existing.attempts++;
+    if (!isCorrect) {
+      existing.misses++;
+      existing.avgMs = Math.round(((existing.avgMs * (existing.attempts - 1)) + elapsedMs) / existing.attempts);
+    } else {
+      existing.avgMs = Math.round((existing.avgMs * 0.4) + (elapsedMs * 0.6));
+      if (elapsedMs < 2000 && existing.misses > 0) existing.misses = Math.max(0, existing.misses - 1);
+    }
+    appState.factHistory[key] = existing;
+  }
+
+  saveState();
+}
+
+function skipPracticeQuestion() {
+  if (!currentPracticeQ || lockInput) return;
+  playTone('error');
+  const elapsed = Math.min(15000, performance.now() - qStartTime);
+  recordFactAttempt(currentPracticeQ, false, elapsed);
+  showToast(`${t('toastAnswerWas')} ${currentPracticeQ.answers[0]}`);
+  nextPracticeQuestion();
+}
+
+function updateSessionStatsUI() {
+  const goalSuffix = (activeGoalType === 'count' && activeGoalValue > 0) ? `/${activeGoalValue}` : '';
+  document.getElementById('sessionSolved').textContent = `${sessionSolvedCount}${goalSuffix}`;
+  const avg = sessionSolvedCount > 0 ? ((sessionTotalMs / sessionSolvedCount) / 1000).toFixed(1) : '0.0';
+  document.getElementById('sessionAvgTime').textContent = avg + 's';
+}
+
+function checkFixedQuestionGoalCompletion() {
+  if (activeGoalType === 'count' && activeGoalValue > 0 && sessionSolvedCount >= activeGoalValue) {
+    playTone('success');
+    showToast(`${t('toastGoalReached')} ${sessionSolvedCount}/${activeGoalValue}`);
+    activeGoalType = 'endless';
+    activeGoalValue = 0;
+    updateSessionStatsUI();
+  }
+}
+
+function numpadPress(char) {
+  if (lockInput || !currentPracticeQ) return;
+  if (typedBuffer.length >= 10) return;
+  playTone('tick');
+  typedBuffer += char;
+  document.getElementById('typedValueText').textContent = typedBuffer;
+  checkAutoSubmit();
+}
+
+function numpadBackspace() {
+  if (lockInput) return;
+  playTone('tick');
+  typedBuffer = typedBuffer.slice(0, -1);
+  document.getElementById('typedValueText').textContent = typedBuffer;
+}
+
+function numpadClear() {
+  if (lockInput) return;
+  playTone('tick');
+  typedBuffer = '';
+  document.getElementById('typedValueText').textContent = '';
+}
+
+function isAnswerMatch(qObj, rawTyped) {
+  const normalizedTyped = rawTyped.trim();
+  if (!normalizedTyped) return false;
+  if (qObj.answers.some(ans => ans === normalizedTyped)) return true;
+
+  if (typeof qObj.numericTarget === 'number' && typeof qObj.tolerance === 'number') {
+    if (/^\d+\.\d{2}$/.test(normalizedTyped)) {
+      const val = parseFloat(normalizedTyped);
+      if (!isNaN(val) && Math.abs(val - qObj.numericTarget) <= qObj.tolerance) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function checkAutoSubmit() {
+  if (!currentPracticeQ) return;
+  if (isAnswerMatch(currentPracticeQ, typedBuffer)) {
+    lockInput = true;
+    const elapsed = performance.now() - qStartTime;
+    playTone('success');
+
+    sessionSolvedCount++;
+    sessionTotalMs += elapsed;
+    updateSessionStatsUI();
+    recordFactAttempt(currentPracticeQ, true, elapsed);
+    checkFixedQuestionGoalCompletion();
+
+    const card = document.getElementById('questionCard');
+    card.classList.remove('anim-correct');
+    void card.offsetWidth;
+    card.classList.add('anim-correct');
+
+    setTimeout(() => {
+      nextPracticeQuestion();
+    }, 125);
+  }
+}
+
+function manualCheckAnswer() {
+  if (lockInput || !currentPracticeQ) return;
+  if (isAnswerMatch(currentPracticeQ, typedBuffer)) {
+    checkAutoSubmit();
+  } else {
+    playTone('error');
+    const card = document.getElementById('questionCard');
+    card.classList.remove('anim-wrong');
+    void card.offsetWidth;
+    card.classList.add('anim-wrong');
+    recordFactAttempt(currentPracticeQ, false, performance.now() - qStartTime);
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (currentTab !== 'practice') return;
+  if (/^[0-9./-]$/.test(e.key)) {
+    e.preventDefault();
+    numpadPress(e.key);
+  } else if (e.key === 'Backspace') {
+    e.preventDefault();
+    numpadBackspace();
+  } else if (e.key === 'Escape') {
+    numpadClear();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    manualCheckAnswer();
+  }
+});
+
+/* ============================================================================
+   8. PYQ CALCULATION MOCK MODE (BILINGUAL QUESTIONS & STEP SOLUTIONS)
+   ============================================================================ */
+let selectedExamType = 'SSC';
+let negativeMarkingOn = true;
+let mockQuestions = [];
+let mockUserAnswers = [];
+let mockMarkedReview = [];
+let mockCurrentIdx = 0;
+let mockTimerInterval = null;
+let mockSecondsLeft = 720;
+
+const CURATED_PYQ_BANK = [
+  {
+    exam: 'SSC',
+    topic: 'VBODMAS Simplification',
+    topic_hi: 'VBODMAS सरलीकरण',
+    q: 'Simplify: 72 ÷ 9 of 2 + [18 − (12 ÷ 4 × 3)]',
+    q_hi: 'सरल करें: 72 ÷ 9 का 2 + [18 − (12 ÷ 4 × 3)]',
+    options: ['13', '25', '17', '9'],
+    ansIdx: 0,
+    solution: 'Step 1: "of" first → 9 of 2 = 18.\nStep 2: 72 ÷ 18 = 4.\nStep 3: Inside bracket → (12 ÷ 4 × 3) = 3 × 3 = 9 → [18 − 9] = 9.\nStep 4: 4 + 9 = 13.',
+    solution_hi: 'चरण 1: पहले "का (of)" हल करें → 9 × 2 = 18।\nचरण 2: 72 ÷ 18 = 4।\nचरण 3: कोष्ठक हल करें → (12 ÷ 4 × 3) = 3 × 3 = 9 → [18 − 9] = 9।\nचरण 4: 4 + 9 = 13।'
+  },
+  {
+    exam: 'SSC',
+    topic: 'Indices & Surds',
+    topic_hi: 'घातांक और करणी',
+    q: 'Find the value of (256)^(0.16) × (16)^(0.18):',
+    q_hi: '(256)^(0.16) × (16)^(0.18) का मान ज्ञात करें:',
+    options: ['4', '16', '2', '8'],
+    ansIdx: 0,
+    solution: 'Convert to base 2:\n256 = 2⁸ → (2⁸)^(0.16) = 2^(1.28).\n16 = 2⁴ → (2⁴)^(0.18) = 2^(0.72).\nMultiply: 2^(1.28 + 0.72) = 2² = 4.',
+    solution_hi: 'आधार 2 में बदलें:\n256 = 2⁸ → (2⁸)^(0.16) = 2^(1.28)।\n16 = 2⁴ → (2⁴)^(0.18) = 2^(0.72)।\nगुणा करने पर: 2^(1.28 + 0.72) = 2² = 4।'
+  },
+  {
+    exam: 'RRB',
+    topic: 'Fraction Comparison',
+    topic_hi: 'भिन्न की तुलना',
+    q: 'Which of the following fractions is the LARGEST: 7/9, 11/13, 15/17, 5/7 ?',
+    q_hi: 'निम्नलिखित में से सबसे बड़ी भिन्न कौन सी है: 7/9, 11/13, 15/17, 5/7 ?',
+    options: ['15/17', '11/13', '7/9', '5/7'],
+    ansIdx: 0,
+    solution: 'Proper fractions with constant gap (Denominator − Numerator = 2):\nLarger numerator gives larger value! Since 15 > 11 > 7 > 5, 15/17 is largest.',
+    solution_hi: 'जब उचित भिन्नों में अंश और हर का अंतर समान (2) हो:\nतो बड़े अंश वाली भिन्न ही सबसे बड़ी होती है! चूँकि 15 > 11 > 7 > 5, अतः 15/17 सबसे बड़ी है।'
+  },
+  {
+    exam: 'UPP',
+    topic: 'Percentage Successive',
+    topic_hi: 'क्रमागत प्रतिशत बदलाव',
+    q: 'A number is increased by 20% and then decreased by 20%. What is the net percentage change?',
+    q_hi: 'एक संख्या में पहले 20% की वृद्धि की जाती है और फिर 20% की कमी की जाती है। कुल प्रतिशत परिवर्तन क्या है?',
+    options: ['4% decrease', 'No change', '4% increase', '2% decrease'],
+    options_hi: ['4% कमी', 'कोई परिवर्तन नहीं', '4% वृद्धि', '2% कमी'],
+    ansIdx: 0,
+    solution: 'Successive formula: x + y + (xy)/100\n= +20 − 20 + (20 × −20)/100 = −4% (4% decrease).',
+    solution_hi: 'क्रमागत सूत्र: x + y + (xy)/100\n= +20 − 20 + (20 × −20)/100 = −4% (4% की कमी)।'
+  },
+  {
+    exam: 'SSC',
+    topic: 'Algebraic Identity',
+    topic_hi: 'बीजगणितीय सर्वसमिका',
+    q: 'Evaluate: (0.73 × 0.73 × 0.73 + 0.27 × 0.27 × 0.27) ÷ (0.73² − 0.73 × 0.27 + 0.27²)',
+    q_hi: 'मान ज्ञात करें: (0.73 × 0.73 × 0.73 + 0.27 × 0.27 × 0.27) ÷ (0.73² − 0.73 × 0.27 + 0.27²)',
+    options: ['1', '0.46', '0.73', '1.46'],
+    ansIdx: 0,
+    solution: 'Use (a³ + b³) / (a² − ab + b²) = a + b.\nHere a = 0.73, b = 0.27 → 0.73 + 0.27 = 1.',
+    solution_hi: 'सूत्र: (a³ + b³) / (a² − ab + b²) = a + b।\nयहाँ a = 0.73, b = 0.27 → 0.73 + 0.27 = 1।'
+  },
+  {
+    exam: 'RRB',
+    topic: 'Decimal & Bar Fraction',
+    topic_hi: 'दशमलव और बार (Bar) भिन्न',
+    q: 'Express 0.47777... (0.47̅) as a fraction in simplest form:',
+    q_hi: '0.47777... (0.47̅) को सरलतम भिन्न के रूप में व्यक्त करें:',
+    options: ['43/90', '47/99', '47/90', '43/99'],
+    ansIdx: 0,
+    solution: 'Rule: (Complete number − Non-repeating part) / (9 for repeating, 0 for non-repeating)\n= (47 − 4) / 90 = 43/90.',
+    solution_hi: 'नियम: (पूरी संख्या − बिना बार वाला अंक) / (बार वाले अंक के लिए 9, बिना बार के लिए 0)\n= (47 − 4) / 90 = 43/90।'
+  },
+  {
+    exam: 'UPP',
+    topic: 'Square Root Simplification',
+    topic_hi: 'वर्गमूल सरलीकरण',
+    q: 'Find the value of √(54 + √(92 + √64)):',
+    q_hi: '√(54 + √(92 + √64)) का मान ज्ञात करें:',
+    options: ['8', '7', '9', '6'],
+    ansIdx: 0,
+    solution: 'Solve from innermost root:\n√64 = 8 → √(92 + 8) = √100 = 10 → √(54 + 10) = √64 = 8.',
+    solution_hi: 'अंदर के वर्गमूल से हल शुरू करें:\n√64 = 8 → √(92 + 8) = √100 = 10 → √(54 + 10) = √64 = 8।'
+  },
+  {
+    exam: 'SSC',
+    topic: 'Percentage Fraction Trick',
+    topic_hi: 'प्रतिशत भिन्न ट्रिक',
+    q: 'If 37.5% of a number is 135, find 62.5% of that same number:',
+    q_hi: 'यदि किसी संख्या का 37.5%, 135 है, तो उसी संख्या का 62.5% ज्ञात करें:',
+    options: ['225', '215', '240', '180'],
+    ansIdx: 0,
+    solution: '37.5% = 3/8 and 62.5% = 5/8.\n3 units = 135 → 1 unit = 45.\n5 units = 5 × 45 = 225.',
+    solution_hi: '37.5% = 3/8 और 62.5% = 5/8।\n3 इकाई = 135 → 1 इकाई = 45।\n5 इकाई = 5 × 45 = 225।'
+  },
+  {
+    exam: 'C9ARENA',
+    topic: 'Unit Digit Elimination',
+    topic_hi: 'इकाई अंक एलिमिनेशन',
+    q: 'Find the unit digit of (4387)²⁴⁵ × (621)⁷²:',
+    q_hi: '(4387)²⁴⁵ × (621)⁷² का इकाई अंक ज्ञात करें:',
+    options: ['7', '1', '3', '9'],
+    ansIdx: 0,
+    solution: '245 mod 4 = 1 → 7¹ = 7.\nAny power of 1 ends in 1.\n7 × 1 = 7.',
+    solution_hi: '245 को 4 से भाग देने पर शेष 1 → 7¹ = 7।\n1 की किसी भी घात का इकाई अंक 1 होता है।\n7 × 1 = 7।'
+  },
+  {
+    exam: 'C9ARENA',
+    topic: 'Digital Sum (Mod 9)',
+    topic_hi: 'डिजिटल सम (Mod 9)',
+    q: 'Use Digital Sum (C9) to find: 432 × 18 + 643 × 14 = ?',
+    q_hi: 'डिजिटल सम (C9) का उपयोग कर हल करें: 432 × 18 + 643 × 14 = ?',
+    options: ['16778', '16788', '16768', '16798'],
+    ansIdx: 0,
+    solution: 'C9(432)=9→0, so 432×18 has C9=0.\nC9(643)=4, C9(14)=5 → 4×5 = 20 → C9=2.\nOnly 16778 has digital sum 1+6+7+7+8 = 29 → 2!',
+    solution_hi: 'C9(432)=9→0, अतः 432×18 का C9=0।\nC9(643)=4, C9(14)=5 → 4×5 = 20 → C9=2।\nकेवल विकल्प 16778 का अंकों का योग 1+6+7+7+8 = 29 → 2 है!'
+  }
+];
+
+function generateDynamicPYQs(count, exam) {
+  let basePool = exam === 'C9ARENA'
+    ? CURATED_PYQ_BANK.filter(q => q.exam === 'C9ARENA')
+    : [...CURATED_PYQ_BANK, ...appState.customPYQs];
+
+  let list = [...basePool];
+  while (list.length < count + 5) {
+    if (exam === 'C9ARENA') {
+      const mcq = generateEliminationMCQ();
+      list.push({
+        exam: 'C9ARENA',
+        topic: mcq.topicLabel,
+        topic_hi: mcq.topicLabel_hi,
+        q: mcq.prompt.replace('\n', ' '),
+        q_hi: mcq.prompt_hi.replace('\n', ' '),
+        options: mcq.options,
+        ansIdx: mcq.options.indexOf(mcq.correctOption),
+        solution: mcq.hint,
+        solution_hi: mcq.hint_hi
+      });
+      continue;
+    }
+
+    const type = randInt(1, 3);
+    if (type === 1) {
+      const a = randInt(13, 27);
+      const b = randInt(12, 24);
+      const c = randInt(25, 95);
+      const ans = a * b - c;
+      list.push({
+        exam,
+        topic: 'Fast Multiplication & Diff',
+        topic_hi: 'तेज़ गुणा और घटाव',
+        q: `What will come in place of (?) : ${a} × ${b} − ${c} = ?`,
+        q_hi: `प्रश्नवाचक चिह्न (?) के स्थान पर क्या आएगा : ${a} × ${b} − ${c} = ?`,
+        options: [String(ans), String(ans + 10), String(ans - 12), String(ans + 20)],
+        ansIdx: 0,
+        solution: `${a} × ${b} = ${a*b}.\nSubtract ${c}: ${a*b} − ${c} = ${ans}.`,
+        solution_hi: `${a} × ${b} = ${a*b}।\n${c} घटाने पर: ${a*b} − ${c} = ${ans}।`
+      });
+    } else if (type === 2) {
+      const base = randInt(3, 9) * 80;
+      const ans = 0.875 * base;
+      list.push({
+        exam,
+        topic: 'Percentage Application',
+        topic_hi: 'प्रतिशत अनुप्रयोग',
+        q: `Find 87.5% of ${base} + 12.5% of 160:`,
+        q_hi: `${base} का 87.5% + 160 का 12.5% ज्ञात करें:`,
+        options: [String(ans + 20), String(ans + 10), String(ans + 40), String(ans)],
+        ansIdx: 0,
+        solution: `87.5% = 7/8 → 7/8 × ${base} = ${ans}.\n12.5% of 160 = 1/8 × 160 = 20.\nTotal = ${ans} + 20 = ${ans + 20}.`,
+        solution_hi: `87.5% = 7/8 → 7/8 × ${base} = ${ans}।\n160 का 12.5% = 1/8 × 160 = 20।\nकुल योग = ${ans} + 20 = ${ans + 20}।`
+      });
+    } else {
+      const k = randInt(4, 11);
+      const divisor = randInt(3, 9);
+      const dividend = k * divisor;
+      const mult = randInt(5, 14);
+      const ans = k * mult;
+      list.push({
+        exam,
+        topic: 'BODMAS Division',
+        topic_hi: 'BODMAS भाग नियम',
+        q: `Simplify: (${dividend} ÷ ${divisor}) × ${mult}`,
+        q_hi: `सरल करें: (${dividend} ÷ ${divisor}) × ${mult}`,
+        options: [String(ans), String(ans + mult), String(ans - divisor), String(ans + 5)],
+        ansIdx: 0,
+        solution: `First divide: ${dividend} ÷ ${divisor} = ${k}.\nMultiply: ${k} × ${mult} = ${ans}.`,
+        solution_hi: `पहले भाग करें: ${dividend} ÷ ${divisor} = ${k}।\nगुणा करें: ${k} × ${mult} = ${ans}।`
+      });
+    }
+  }
+
+  return list.sort(() => Math.random() - 0.5).slice(0, count).map(item => {
+    const indices = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+    const shuffledEn = indices.map(i => item.options[i]);
+    const shuffledHi = item.options_hi ? indices.map(i => item.options_hi[i]) : shuffledEn;
+    return {
+      ...item,
+      options: shuffledEn,
+      options_hi: shuffledHi,
+      ansIdx: indices.indexOf(item.ansIdx)
+    };
+  });
+}
+
+function selectExamType(type) {
+  selectedExamType = type;
+  document.querySelectorAll('.exam-type-btn').forEach(btn => {
+    btn.className = 'exam-type-btn py-2 px-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs font-semibold';
+  });
+  const active = document.getElementById('exam-' + type);
+  active.className = 'exam-type-btn py-2 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-bold';
+}
+
+function toggleNegativeMarking() {
+  negativeMarkingOn = !negativeMarkingOn;
+  const btn = document.getElementById('negMarkingToggle');
+  btn.innerHTML = `<span>${negativeMarkingOn ? t('negOn') : t('negOff')}</span>`;
+}
+
+function saveCustomPYQ() {
+  const q = document.getElementById('customPyqQ').value.trim();
+  const corr = document.getElementById('customPyqCorrect').value.trim();
+  const wrongsRaw = document.getElementById('customPyqWrong').value.trim();
+  const step = document.getElementById('customPyqStep').value.trim() || 'Direct calculation from PYQ bank.';
+
+  if (!q || !corr || !wrongsRaw) {
+    showToast(t('toastFillFields'));
+    return;
+  }
+  const wrongs = wrongsRaw.split(',').map(s => s.trim()).filter(Boolean);
+  while (wrongs.length < 3) wrongs.push(String(Number(corr || 10) + wrongs.length + 2));
+
+  appState.customPYQs.push({
+    exam: selectedExamType,
+    topic: 'Custom PYQ',
+    topic_hi: 'कस्टम PYQ',
+    q,
+    q_hi: q,
+    options: [corr, wrongs[0], wrongs[1], wrongs[2]],
+    ansIdx: 0,
+    solution: step,
+    solution_hi: step
+  });
+  saveState();
+  document.getElementById('customPyqQ').value = '';
+  document.getElementById('customPyqCorrect').value = '';
+  document.getElementById('customPyqWrong').value = '';
+  document.getElementById('customPyqStep').value = '';
+  updateCustomPyqBadge();
+  showToast(t('toastCustomSaved'));
+}
+
+function updateCustomPyqBadge() {
+  document.getElementById('customPyqCountBadge').textContent = `${appState.customPYQs.length} ${t('customBadgeSuffix')}`;
+}
+
+function startMockTest() {
+  const count = Number(document.getElementById('mockLengthSelect').value);
+  mockQuestions = generateDynamicPYQs(count, selectedExamType);
+  mockUserAnswers = new Array(count).fill(null);
+  mockMarkedReview = new Array(count).fill(false);
+  mockCurrentIdx = 0;
+  mockSecondsLeft = count === 10 ? 480 : count === 15 ? 720 : 1200;
+
+  document.getElementById('mockSetupView').classList.add('hidden');
+  document.getElementById('mockResultView').classList.add('hidden');
+  document.getElementById('mockActiveView').classList.remove('hidden');
+  document.getElementById('mockExamTag').textContent = selectedExamType;
+  document.getElementById('mockMarkScheme').textContent = negativeMarkingOn ? '+2.0 / -0.5' : '+2.0 / 0';
+
+  clearInterval(mockTimerInterval);
+  updateMockTimerDisplay();
+  mockTimerInterval = setInterval(() => {
+    mockSecondsLeft--;
+    updateMockTimerDisplay();
+    if (mockSecondsLeft <= 0) {
+      submitMockTest();
+    }
+  }, 1000);
+
+  renderMockQuestion();
+}
+
+function updateMockTimerDisplay() {
+  const m = String(Math.floor(mockSecondsLeft / 60)).padStart(2, '0');
+  const s = String(mockSecondsLeft % 60).padStart(2, '0');
+  document.getElementById('mockCountdown').textContent = `${m}:${s}`;
+}
+
+function renderMockQuestion() {
+  const qObj = mockQuestions[mockCurrentIdx];
+  const total = mockQuestions.length;
+  const isHi = appState.lang === 'hi';
+  document.getElementById('mockQNumberBadge').textContent = `Q${mockCurrentIdx + 1}/${total}`;
+  document.getElementById('mockTopicLabel').textContent = isHi ? (qObj.topic_hi || qObj.topic) : qObj.topic;
+  document.getElementById('mockQuestionText').textContent = isHi ? (qObj.q_hi || qObj.q) : qObj.q;
+
+  const optsList = isHi ? (qObj.options_hi || qObj.options) : qObj.options;
+  const optsHtml = optsList.map((opt, idx) => {
+    const selected = mockUserAnswers[mockCurrentIdx] === idx;
+    const labels = ['A', 'B', 'C', 'D'];
+    return `
+      <button onclick="selectMockOption(${idx})" class="w-full p-3 rounded-xl border text-left flex items-center gap-3 transition ${selected ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold' : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 text-slate-800 dark:text-slate-200 font-semibold'}">
+        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold ${selected ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${labels[idx]}</span>
+        <span class="tabular-nums text-sm">${opt}</span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('mockOptionsList').innerHTML = optsHtml;
+  document.getElementById('mockNextBtn').textContent = (mockCurrentIdx === total - 1) ? t('mockSubmitBtn') : t('mockSaveNext');
+  renderMockPalette();
+}
+
+function selectMockOption(idx) {
+  playTone('tick');
+  mockUserAnswers[mockCurrentIdx] = (mockUserAnswers[mockCurrentIdx] === idx) ? null : idx;
+  renderMockQuestion();
+}
+
+function toggleMarkForReview() {
+  mockMarkedReview[mockCurrentIdx] = !mockMarkedReview[mockCurrentIdx];
+  renderMockPalette();
+  showToast(mockMarkedReview[mockCurrentIdx] ? t('toastMarked') : t('toastUnmarked'));
+}
+
+function togglePaletteModal() {
+  document.getElementById('mockPaletteDrawer').classList.toggle('hidden');
+}
+
+function renderMockPalette() {
+  const grid = document.getElementById('mockPaletteGrid');
+  grid.innerHTML = mockQuestions.map((_, idx) => {
+    let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+    if (mockMarkedReview[idx]) cls = 'bg-purple-600 text-white';
+    else if (mockUserAnswers[idx] !== null) cls = 'bg-emerald-600 text-white';
+    if (idx === mockCurrentIdx) cls += ' ring-2 ring-blue-500';
+    return `<button onclick="mockCurrentIdx=${idx}; renderMockQuestion()" class="py-1.5 rounded-lg tabular-nums text-xs font-extrabold ${cls}">${idx + 1}</button>`;
+  }).join('');
+}
+
+function prevMockQuestion() {
+  if (mockCurrentIdx > 0) {
+    mockCurrentIdx--;
+    renderMockQuestion();
+  }
+}
+
+function nextOrSubmitMock() {
+  if (mockCurrentIdx < mockQuestions.length - 1) {
+    mockCurrentIdx++;
+    renderMockQuestion();
+  } else {
+    submitMockTest();
+  }
+}
+
+function submitMockTest() {
+  clearInterval(mockTimerInterval);
+  playTone('success');
+
+  let correct = 0;
+  let wrong = 0;
+  mockQuestions.forEach((q, idx) => {
+    const u = mockUserAnswers[idx];
+    if (u !== null) {
+      if (u === q.ansIdx) correct++;
+      else wrong++;
+    }
+  });
+
+  const maxScore = mockQuestions.length * 2;
+  const rawScore = (correct * 2) - (negativeMarkingOn ? wrong * 0.5 : 0);
+  const acc = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+
+  document.getElementById('mockActiveView').classList.add('hidden');
+  document.getElementById('mockResultView').classList.remove('hidden');
+  document.getElementById('mockFinalScore').textContent = `${rawScore.toFixed(1)} / ${maxScore}`;
+  document.getElementById('mockResCorrect').textContent = correct;
+  document.getElementById('mockResWrong').textContent = wrong;
+  document.getElementById('mockResAccuracy').textContent = acc + '%';
+
+  renderMockSolutionsList();
+}
+
+function renderMockSolutionsList() {
+  const isHi = appState.lang === 'hi';
+  const solHtml = mockQuestions.map((q, idx) => {
+    const u = mockUserAnswers[idx];
+    const isRight = u === q.ansIdx;
+    const optsList = isHi ? (q.options_hi || q.options) : q.options;
+    const statusBadge = u === null
+      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${t('badgeSkipped')}</span>`
+      : isRight
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">${t('badgeCorrect')}</span>`
+        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">${t('badgeWrong')} (${negativeMarkingOn ? '-0.5' : '0'})</span>`;
+
+    return `
+      <div class="p-3 rounded-2xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">Q${idx + 1} • ${isHi ? (q.topic_hi || q.topic) : q.topic}</span>
+          ${statusBadge}
+        </div>
+        <p class="tabular-nums text-xs font-bold text-slate-900 dark:text-white">${isHi ? (q.q_hi || q.q) : q.q}</p>
+        <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">${t('lblAnswerPrefix')} ${optsList[q.ansIdx]} ${u !== null && !isRight ? `| ${t('lblYourChoice')} ${optsList[u]}` : ''}</div>
+        <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 text-[11px] text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${isHi ? (q.solution_hi || q.solution) : q.solution}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('mockSolutionsList').innerHTML = solHtml;
+}
+
+function resetMockToSetup() {
+  document.getElementById('mockResultView').classList.add('hidden');
+  document.getElementById('mockSetupView').classList.remove('hidden');
+}
+
+/* ============================================================================
+   9. PROGRESS ANALYTICS, MS REACTION HEATMAP & ATTACK RED ZONE
+   ============================================================================ */
+let heatmapMode = 'tables';
+
+function switchHeatmapView(mode) {
+  heatmapMode = mode;
+  document.getElementById('hm-btn-tables').className = mode === 'tables'
+    ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400'
+    : 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-500';
+  document.getElementById('hm-btn-fractions').className = mode === 'fractions'
+    ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400'
+    : 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-500';
+  renderSpeedHeatmap();
+}
+
+function renderSpeedHeatmap() {
+  const container = document.getElementById('speedHeatmapGrid');
+  const historyEntries = Object.values(appState.factHistory);
+
+  if (heatmapMode === 'tables') {
+    let cells = [];
+    for (let n = 12; n <= 30; n++) {
+      const matching = historyEntries.filter(f => f.topic === 'tables' && f.prompt.startsWith(`${n} ×`));
+      let bgCls = 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+      let label = '—';
+      if (matching.length > 0) {
+        const avgMs = matching.reduce((acc, cur) => acc + cur.avgMs, 0) / matching.length;
+        label = (avgMs / 1000).toFixed(1) + 's';
+        if (avgMs < 1800) bgCls = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300';
+        else if (avgMs <= 3500) bgCls = 'bg-amber-400/25 border-amber-500/50 text-amber-800 dark:text-amber-300';
+        else bgCls = 'bg-rose-500/25 border-rose-500/60 text-rose-700 dark:text-rose-300';
+      }
+      cells.push(`
+        <div class="p-1.5 rounded-lg border text-center ${bgCls}">
+          <div class="tabular-nums text-[11px] font-extrabold">${n}×</div>
+          <div class="tabular-nums text-[9px] font-bold opacity-85">${label}</div>
+        </div>
+      `);
+    }
+    container.innerHTML = `<div class="grid grid-cols-5 gap-1">${cells.join('')}</div>`;
+  } else {
+    const keyFracs = ['1/6', '1/7', '1/8', '3/8', '5/8', '7/8', '1/9', '1/11', '1/12', '1/16', '3/16', '5/6'];
+    let cells = keyFracs.map(fr => {
+      const matching = historyEntries.filter(f => f.prompt.includes(fr));
+      let bgCls = 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+      let label = '—';
+      if (matching.length > 0) {
+        const avgMs = matching.reduce((acc, cur) => acc + cur.avgMs, 0) / matching.length;
+        label = (avgMs / 1000).toFixed(1) + 's';
+        if (avgMs < 1800) bgCls = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300';
+        else if (avgMs <= 3500) bgCls = 'bg-amber-400/25 border-amber-500/50 text-amber-800 dark:text-amber-300';
+        else bgCls = 'bg-rose-500/25 border-rose-500/60 text-rose-700 dark:text-rose-300';
+      }
+      return `
+        <div class="p-1.5 rounded-lg border text-center ${bgCls}">
+          <div class="tabular-nums text-[11px] font-extrabold">${fr}</div>
+          <div class="tabular-nums text-[9px] font-bold opacity-85">${label}</div>
+        </div>
+      `;
+    });
+    container.innerHTML = `<div class="grid grid-cols-4 gap-1.5">${cells.join('')}</div>`;
+  }
+}
+
+function renderProgressDashboard() {
+  document.getElementById('statTotalSolved').textContent = appState.totalSolved;
+  const acc = appState.totalSolved > 0 ? Math.round((appState.totalCorrect / appState.totalSolved) * 100) : 0;
+  document.getElementById('statAccuracy').textContent = acc + '%';
+  const avgSec = appState.totalSolved > 0 ? ((appState.totalTimeMs / appState.totalSolved) / 1000).toFixed(1) : '0.0';
+  document.getElementById('statAvgSpeed').textContent = avgSec + 's';
+
+  renderSpeedHeatmap();
+
+  const barsContainer = document.getElementById('topicAccuracyBars');
+  barsContainer.innerHTML = Object.entries(appState.topicStats).map(([id, st]) => {
+    const pct = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : 0;
+    const avgT = st.attempts > 0 ? ((st.timeMs / st.attempts) / 1000).toFixed(1) + 's' : '—';
+    return `
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="font-bold text-slate-700 dark:text-slate-300">${getTopicName(id)}</span>
+          <span class="tabular-nums text-[11px] font-bold text-slate-500">${pct}% (${st.correct}/${st.attempts}) • ${avgT}</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full rounded-full bg-blue-600 transition-all" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const weakList = getWeakSpotFacts();
+  const weakContainer = document.getElementById('weakSpotsList');
+  if (weakList.length === 0) {
+    weakContainer.innerHTML = `<p class="text-xs text-slate-400 py-2">${t('noWeakFactsMsg')}</p>`;
+  } else {
+    weakContainer.innerHTML = weakList.map(item => `
+      <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+        <div class="truncate pr-2">
+          <span class="tabular-nums font-extrabold text-slate-800 dark:text-white">${item.prompt}</span>
+          <span class="tabular-nums font-bold text-emerald-600 dark:text-emerald-400 ml-1.5">→ ${item.answer}</span>
+        </div>
+        <div class="flex items-center gap-2 tabular-nums text-[11px] shrink-0">
+          <span class="text-rose-600 dark:text-rose-400 font-bold">${item.misses} ${t('missSuffix')}</span>
+          <span class="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">${(item.avgMs / 1000).toFixed(2)}s</span>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function launchWeakSpotDrill() {
+  switchMainTab('practice');
+  setPracticeMode('weak');
+  showToast(t('toastAttackingRedZone'));
+}
+
+function exportProgressJSON() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `speedmath_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(t('toastExported'));
+}
+
+function importProgressJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported && typeof imported === 'object' && imported.topicStats) {
+        appState = {
+          ...structuredClone(DEFAULT_STATE),
+          ...imported,
+          topicStats: { ...structuredClone(DEFAULT_STATE.topicStats), ...(imported.topicStats || {}) }
+        };
+        saveState();
+        applyTheme();
+        updateHeaderUI();
+        applyLanguageUI();
+        renderProgressDashboard();
+        showToast(t('toastRestored'));
+      } else {
+        showToast(t('toastInvalidJson'));
+      }
+    } catch (err) {
+      showToast(t('toastParseFail'));
+    }
+  };
+  reader.readAsText(file);
+}
+
+let resetConfirmStep = false;
+function confirmResetProgress() {
+  const btn = document.getElementById('resetProgressBtn');
+  if (!resetConfirmStep) {
+    resetConfirmStep = true;
+    btn.textContent = t('confirmResetAgain');
+    btn.classList.add('bg-rose-600', 'text-white');
+    setTimeout(() => {
+      resetConfirmStep = false;
+      btn.textContent = t('resetLocalStatsBtn');
+      btn.classList.remove('bg-rose-600', 'text-white');
+    }, 3000);
+  } else {
+    const keepLang = appState.lang;
+    const keepTheme = appState.theme;
+    appState = structuredClone(DEFAULT_STATE);
+    appState.lang = keepLang;
+    appState.theme = keepTheme;
+    saveState();
+    resetConfirmStep = false;
+    btn.textContent = t('resetLocalStatsBtn');
+    btn.classList.remove('bg-rose-600', 'text-white');
+    updateHeaderUI();
+    renderProgressDashboard();
+    showToast(t('toastStatsCleared'));
+  }
+}
+
+/* ============================================================================
+   10. INITIALIZATION ON WINDOW LOAD
+   ============================================================================ */
+window.onload = function () {
+  applyTheme();
+  updateHeaderUI();
+  applyLanguageUI();
+};
+</script>
+</body>
+</html>
